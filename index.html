@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DayFlow 日序 · 学生与职场人的时间操作系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7fb;--panel:#fff;--panel2:#fbfcfe;--line:#e7eaf2;--line2:#eef1f7;
+  --txt:#131826;--txt2:#5b6478;--txt3:#9aa3b8;
+  --accent:#5b6cff;--accent2:#8b5cf6;--ok:#10b981;--warn:#f59e0b;--danger:#ef4444;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --r:16px;--r2:12px;
+}
+html[data-theme="dark"]{
+  --bg:#0d1017;--panel:#151a23;--panel2:#1a202b;--line:#242c3a;--line2:#1f2634;
+  --txt:#e9edf5;--txt2:#a4aec3;--txt3:#6c768c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;
+  font-size:14px;line-height:1.55;overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:216px 1fr;height:100vh;height:100dvh}
+.side{
+  background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 12px;gap:6px;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
+.logo{
+  width:32px;height:32px;border-radius:10px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 4px 12px rgba(91,108,255,.35);
+}
+.brand b{font-size:15px;letter-spacing:.2px}
+.brand span{display:block;font-size:10.5px;color:var(--txt3);letter-spacing:.5px;font-weight:400}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
+  color:var(--txt2);font-size:13.5px;font-weight:500;transition:.16s;text-align:left;width:100%;
+}
+.nav button:hover{background:var(--panel2);color:var(--txt)}
+.nav button.on{background:linear-gradient(135deg,rgba(91,108,255,.12),rgba(139,92,246,.1));color:var(--accent);font-weight:600}
+.nav svg{flex:none;opacity:.85}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.streak-mini{
+  display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line2);font-size:12px;color:var(--txt2);
+}
+.streak-mini b{color:var(--txt);font-size:15px}
+.icon-btn{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  color:var(--txt2);border:1px solid var(--line);background:var(--panel);transition:.16s;
+}
+.icon-btn:hover{color:var(--txt);border-color:var(--txt3)}
+
+.main{overflow-y:auto;overflow-x:hidden;position:relative}
+.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:16px 26px;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:.2s;
+}
+.top.stuck{border-bottom-color:var(--line)}
+.top h1{font-size:19px;font-weight:650;letter-spacing:-.2px}
+.top p{font-size:12px;color:var(--txt3);margin-top:1px}
+.top-r{display:flex;align-items:center;gap:8px}
+.search{position:relative}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--txt3)}
+.search input{
+  width:190px;height:36px;padding:0 12px 0 32px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);outline:none;transition:.18s;font-size:13px;
+}
+.search input:focus{border-color:var(--accent);width:230px;box-shadow:0 0 0 3px rgba(91,108,255,.1)}
+.btn{
+  height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:550;
+  display:inline-flex;align-items:center;gap:6px;transition:.16s;white-space:nowrap;
+  border:1px solid var(--line);background:var(--panel);color:var(--txt2);
+}
+.btn:hover{color:var(--txt);border-color:var(--txt3)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+  box-shadow:0 4px 14px rgba(91,108,255,.3);
+}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(91,108,255,.4)}
+.btn.ghost{background:transparent}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn.ai{
+  background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(91,108,255,.12));
+  border:1px solid rgba(139,92,246,.3);color:var(--accent2);font-weight:600;
+}
+.btn.ai:hover{background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(91,108,255,.2))}
+.btn.danger{color:var(--danger);border-color:rgba(239,68,68,.3)}
+.btn.danger:hover{background:rgba(239,68,68,.08)}
+
+.view{padding:6px 26px 60px;max-width:1180px}
+.grid{display:grid;gap:14px}
+/* 两栏布局：桌面分栏，窄屏自动堆叠（必须用类，内联样式会盖掉媒体查询） */
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.grid>*,.split>*,.split2>*{min-width:0}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-h h3{font-size:13.5px;font-weight:620;letter-spacing:.1px;display:flex;align-items:center;gap:7px}
+.card-h .sub{font-size:11.5px;color:var(--txt3);font-weight:400}
+.empty{color:var(--txt3);font-size:12.5px;text-align:center;padding:22px 0;line-height:1.8}
+
+/* ---------- hero ---------- */
+.hero{
+  display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;
+  background:linear-gradient(135deg,rgba(91,108,255,.07),rgba(139,92,246,.05));
+  border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,92,246,.16),transparent 70%);
+}
+.hero h2{font-size:20px;font-weight:680;letter-spacing:-.3px}
+.hero .date{font-size:12.5px;color:var(--txt2);margin-top:4px}
+.hero .tip{font-size:12px;color:var(--txt3);margin-top:10px;max-width:520px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{
+  position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700;letter-spacing:-.5px;
+}
+.ring .val small{font-size:10px;font-weight:500;color:var(--txt3);display:block;text-align:center;letter-spacing:.5px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);padding:13px 14px;box-shadow:var(--shadow)}
+.stat .k{font-size:11.5px;color:var(--txt3);display:flex;align-items:center;gap:5px}
+.stat .v{font-size:22px;font-weight:680;letter-spacing:-.5px;margin-top:2px}
+.stat .v span{font-size:11px;font-weight:500;color:var(--txt3);margin-left:2px}
+
+/* ---------- task item ---------- */
+.tlist{display:flex;flex-direction:column}
+.titem{
+  display:flex;align-items:flex-start;gap:11px;padding:10px 8px;border-radius:10px;
+  transition:.15s;position:relative;
+}
+.titem:hover{background:var(--panel2)}
+.titem+.titem{border-top:1px solid var(--line2)}
+.titem:hover+.titem,.titem:hover{border-color:transparent}
+.titem.dragging{opacity:.4}
+.chk{
+  width:18px;height:18px;border-radius:6px;border:1.6px solid var(--line);
+  flex:none;margin-top:2px;display:grid;place-items:center;transition:.16s;background:var(--panel);
+}
+.chk:hover{border-color:var(--accent)}
+.chk svg{opacity:0;transform:scale(.5);transition:.18s;color:#fff}
+.titem.done .chk{background:var(--ok);border-color:var(--ok)}
+.titem.done .chk svg{opacity:1;transform:scale(1)}
+.titem.done .t-title{text-decoration:line-through;color:var(--txt3)}
+.t-body{flex:1;min-width:0}
+.t-title{font-size:13.5px;font-weight:500;line-height:1.4;word-break:break-word}
+.t-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;font-size:11px;color:var(--txt3);align-items:center}
+.t-meta .tm{display:inline-flex;align-items:center;gap:3px}
+.tag{
+  display:inline-flex;align-items:center;padding:1px 7px;border-radius:20px;font-size:10.5px;font-weight:550;
+  background:var(--panel2);color:var(--txt2);border:1px solid var(--line2);
+}
+.tag.p0{background:rgba(16,185,129,.1);color:#0e9f6e;border-color:rgba(16,185,129,.2)}
+.tag.p1{background:rgba(245,158,11,.12);color:#b45309;border-color:rgba(245,158,11,.22)}
+.tag.p2{background:rgba(239,68,68,.1);color:#dc2626;border-color:rgba(239,68,68,.2)}
+.pri-dot{width:6px;height:6px;border-radius:50%;flex:none;margin-top:7px}
+.pri-1{background:var(--warn)}
+.pri-2{background:var(--danger)}
+.t-actions{display:flex;gap:2px;opacity:0;transition:.15s}
+.titem:hover .t-actions{opacity:1}
+.t-actions button{width:26px;height:26px;border-radius:7px;color:var(--txt3);display:grid;place-items:center}
+.t-actions button:hover{background:var(--line2);color:var(--txt)}
+.dday{font-variant-numeric:tabular-nums;font-weight:600}
+.dday.hot{color:var(--danger)}
+.dday.warm{color:var(--warn)}
+
+/* ---------- quick add ---------- */
+.qadd{display:flex;gap:8px;align-items:center}
+.qadd input{
+  flex:1;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);outline:none;font-size:13.5px;transition:.18s;
+}
+.qadd input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,108,255,.1)}
+.qprev{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;min-height:20px}
+.qprev .chip{
+  font-size:11px;padding:2px 9px;border-radius:20px;background:rgba(91,108,255,.09);
+  color:var(--accent);border:1px solid rgba(91,108,255,.18);display:inline-flex;gap:4px;align-items:center;
+}
+.qhint{font-size:11px;color:var(--txt3);margin-top:8px;line-height:1.7}
+.qhint code{
+  background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:0 4px;
+  font-size:10.5px;font-family:ui-monospace,monospace;color:var(--txt2);
+}
+
+/* ---------- mood ---------- */
+.moods{display:flex;gap:8px;margin-bottom:10px}
+.mood{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  border:1px solid var(--line);background:var(--panel);transition:.16s;filter:grayscale(.55);opacity:.6;
+}
+.mood:hover{transform:translateY(-2px);opacity:1;filter:none}
+.mood.on{border-color:var(--accent);background:rgba(91,108,255,.1);filter:none;opacity:1;transform:translateY(-2px)}
+textarea.note{
+  width:100%;min-height:56px;resize:vertical;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);padding:9px 11px;outline:none;font-size:12.5px;line-height:1.6;
+}
+textarea.note:focus{border-color:var(--accent)}
+
+/* ---------- habit chips ---------- */
+.hchips{display:flex;flex-wrap:wrap;gap:8px}
+.hchip{
+  display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:11px;
+  border:1px solid var(--line);background:var(--panel);font-size:12.5px;transition:.16s;
+}
+.hchip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hchip.on{background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.3);color:#0e9f6e;font-weight:600}
+.hchip .fl{font-size:12px}
+
+/* ---------- calendar ---------- */
+.calbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg button{padding:5px 12px;border-radius:8px;font-size:12px;color:var(--txt2);font-weight:500;transition:.16s}
+.seg button.on{background:var(--panel);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .wd{text-align:center;font-size:11px;color:var(--txt3);font-weight:600;padding:4px 0}
+.cell{
+  min-height:96px;border:1px solid var(--line2);border-radius:11px;padding:6px;
+  background:var(--panel);transition:.15s;cursor:pointer;position:relative;overflow:hidden;
+}
+.cell:hover{border-color:var(--line);background:var(--panel2)}
+.cell.dim{opacity:.4}
+.cell.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(91,108,255,.12)}
+.cell.sel{background:rgba(91,108,255,.05);border-color:var(--accent)}
+.cell.over{border-color:var(--accent);border-style:dashed;background:rgba(91,108,255,.06)}
+.cell .d{font-size:11.5px;font-weight:600;color:var(--txt2);display:flex;justify-content:space-between;align-items:center}
+.cell.today .d{color:var(--accent)}
+.ev{
+  font-size:10.5px;padding:1px 5px;border-radius:5px;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel2);
+  border-left:2px solid var(--accent);color:var(--txt2);cursor:grab;
+}
+.ev.done{opacity:.45;text-decoration:line-through}
+.ev.hi{border-left-color:var(--danger);background:rgba(239,68,68,.07)}
+.more{font-size:10px;color:var(--txt3);margin-top:2px}
+
+/* ---------- board ---------- */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:200px}
+.col.over{border-color:var(--accent);background:rgba(91,108,255,.05)}
+.col-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:650;padding:2px 4px 9px;color:var(--txt2)}
+.col-h .n{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:0 7px;font-size:10.5px;color:var(--txt3)}
+.kcard{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  margin-bottom:7px;cursor:grab;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:.15s;
+}
+.kcard:hover{border-color:var(--txt3);transform:translateY(-1px)}
+.kcard .kt{font-size:12.5px;font-weight:550;line-height:1.4}
+.kcard .km{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:var(--txt3);align-items:center}
+
+/* ---------- quad ---------- */
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
+.qbox .qh{font-size:12px;font-weight:650;margin-bottom:8px;display:flex;justify-content:space-between;color:var(--txt2)}
+.qbox.q1{background:linear-gradient(135deg,rgba(239,68,68,.06),transparent)}
+.qbox.q2{background:linear-gradient(135deg,rgba(245,158,11,.06),transparent)}
+.qbox.q3{background:linear-gradient(135deg,rgba(91,108,255,.05),transparent)}
+.qbox.q4{background:linear-gradient(135deg,rgba(16,185,129,.05),transparent)}
+.qitem{font-size:12.5px;padding:5px 7px;border-radius:7px;display:flex;gap:7px;align-items:center}
+.qitem:hover{background:var(--panel2)}
+
+/* ---------- focus ---------- */
+.focus-wrap{display:grid;grid-template-columns:1fr 320px;gap:14px}
+.focus-main{display:flex;flex-direction:column;align-items:center;padding:26px 20px}
+.fring{position:relative;width:240px;height:240px}
+.fring svg{transform:rotate(-90deg)}
+.fring .time{
+  position:absolute;inset:0;display:grid;place-content:center;text-align:center;
+  font-size:44px;font-weight:250;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;
+}
+.fring .time small{display:block;font-size:11.5px;font-weight:500;color:var(--txt3);letter-spacing:1px;margin-top:2px}
+.presets{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap;justify-content:center}
+.presets button{
+  min-height:40px;padding:8px 18px;border-radius:22px;font-size:13px;font-weight:550;
+  border:1px solid var(--line);color:var(--txt2);
+  display:inline-flex;align-items:center;justify-content:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .1s ease,background .16s,border-color .16s,color .16s;
+}
+.presets button:active{transform:scale(.94)}
+.presets button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:650}
+.presets button.custom{border-style:dashed;color:var(--accent)}
+.p-custom{display:none;align-items:center;gap:8px;justify-content:center;margin:-4px 0 14px}
+.p-custom.on{display:flex}
+.p-custom input{
+  width:82px;height:36px;text-align:center;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);outline:none;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;
+}
+.p-custom input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,108,255,.1)}
+.p-custom span{font-size:12px;color:var(--txt3)}
+.fctrl{display:flex;gap:8px}
+.noise{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.noise button{
+  font-size:11.5px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);
+  color:var(--txt3);transition:.16s;
+}
+.noise button.on{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3);color:var(--accent2);font-weight:600}
+
+/* ---------- heatmap ---------- */
+/* ---------- 周回顾 ---------- */
+.wk{
+  background:linear-gradient(135deg,rgba(91,108,255,.08),rgba(139,92,246,.06));
+  border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);
+}
+.wk-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.wk h2{font-size:19px;letter-spacing:-.3px;font-weight:720}
+.wk .sub{font-size:11.5px;color:var(--txt3);margin-top:3px}
+.wk-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 14px}
+.wk-num b{font-size:28px;font-weight:750;letter-spacing:-1px;display:block;line-height:1.15}
+.wk-num span{font-size:11px;color:var(--txt3);display:block;margin-top:1px}
+.wk-delta{font-size:11px;font-weight:700;display:inline-block;margin-top:2px}
+.wk-delta.up{color:var(--ok)}
+.wk-delta.down{color:var(--danger)}
+.wk-delta.flat{color:var(--txt3)}
+.wk-verdict{
+  font-size:13px;color:var(--txt2);background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:11px 13px;line-height:1.75;
+}
+
+/* ---------- 成就墙 ---------- */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.badge{
+  border:1px solid var(--line);border-radius:14px;padding:14px 8px 12px;text-align:center;
+  background:var(--panel2);transition:.18s;position:relative;overflow:hidden;
+}
+.badge.on{background:linear-gradient(135deg,rgba(91,108,255,.1),rgba(139,92,246,.07));border-color:rgba(91,108,255,.28)}
+.badge.on:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(91,108,255,.14)}
+.badge .bi{font-size:25px;line-height:1;filter:grayscale(1);opacity:.32;transition:.2s}
+.badge.on .bi{filter:none;opacity:1}
+.badge .bn{font-size:11.5px;font-weight:650;margin-top:7px;line-height:1.35}
+.badge.locked .bn{color:var(--txt3);font-weight:500}
+.badge .bd{font-size:9.5px;color:var(--txt3);margin-top:3px;line-height:1.4}
+.badge .bp{font-size:9.5px;color:var(--accent);margin-top:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.badge .bdate{font-size:9px;color:var(--txt3);margin-top:3px;opacity:.8}
+
+@media(max-width:980px){
+  .wk-nums{grid-template-columns:repeat(3,1fr);gap:8px}
+  .wk-num b{font-size:22px}
+  .badges{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+}
+
+/* ---------- 课程表导入 ---------- */
+.drop{
+  border:1.5px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;
+  background:var(--panel2);cursor:pointer;transition:.18s;
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(91,108,255,.05)}
+.drop .di{font-size:26px;margin-bottom:6px}
+.drop .dt{font-size:13px;font-weight:650}
+.drop .dd{font-size:11.5px;color:var(--txt3);margin-top:4px;line-height:1.6}
+.thumb{max-width:100%;max-height:170px;border-radius:10px;border:1px solid var(--line);display:block;margin:10px auto 0}
+.imp-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.imp-tbl th{text-align:left;font-size:10.5px;color:var(--txt3);font-weight:650;padding:4px 3px;white-space:nowrap}
+.imp-tbl td{padding:2px 2px}
+.imp-tbl input{width:100%;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--panel);padding:0 6px;font-size:11.5px;outline:none;transition:.15s}
+.imp-tbl input:focus{border-color:var(--accent)}
+.imp-tbl input.num{text-align:center;padding:0 2px}
+.imp-tbl .del{width:22px;height:22px;border-radius:6px;color:var(--txt3);display:grid;place-items:center;font-size:12px}
+.imp-tbl .del:hover{background:var(--line2);color:var(--danger)}
+
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(13px,1fr));gap:4px;max-width:100%}
+.hcell{aspect-ratio:1;border-radius:3px;background:var(--line2)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:64px 1fr 34px;gap:9px;align-items:center;font-size:11.5px;color:var(--txt2)}
+.bar-track{height:7px;border-radius:6px;background:var(--line2);overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.bar-row .n{text-align:right;color:var(--txt3);font-variant-numeric:tabular-nums}
+
+/* ---------- report ---------- */
+.report{
+  width:100%;min-height:220px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);padding:12px 14px;font-size:12px;line-height:1.75;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;outline:none;resize:vertical;white-space:pre-wrap;
+}
+
+/* ---------- form ---------- */
+.form{display:grid;gap:12px}
+.frow{display:grid;gap:5px}
+.frow label{font-size:11.5px;color:var(--txt2);font-weight:600}
+.frow input,.frow select,.frow textarea{
+  height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);
+  padding:0 11px;outline:none;font-size:13px;transition:.16s;width:100%;
+}
+.frow textarea{height:auto;min-height:64px;padding:9px 11px;resize:vertical;line-height:1.6}
+.frow input:focus,.frow select:focus,.frow textarea:focus{border-color:var(--accent);background:var(--panel)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ---------- modal ---------- */
+#modalRoot{position:fixed;inset:0;z-index:100;display:none}
+#modalRoot.on{display:block}
+.mask{position:absolute;inset:0;background:rgba(15,20,32,.42);backdrop-filter:blur(3px);animation:fade .18s}
+.sheet{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(520px,calc(100vw - 32px));max-height:86vh;overflow:auto;
+  background:var(--panel);border-radius:18px;box-shadow:0 24px 70px rgba(10,15,30,.3);
+  animation:pop .2s cubic-bezier(.2,.9,.3,1.1);border:1px solid var(--line);
+}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;position:sticky;top:0;background:var(--panel);z-index:2}
+.sheet-h h3{font-size:15px;font-weight:650}
+.sheet-b{padding:4px 18px 18px}
+.sheet-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px 18px}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}}
+
+/* ---------- palette ---------- */
+.palette{position:fixed;inset:0;z-index:110;display:none}
+.palette.on{display:block}
+.pal-mask{position:absolute;inset:0;background:rgba(15,20,32,.4);backdrop-filter:blur(3px)}
+.pal-box{
+  position:relative;width:min(560px,calc(100vw - 32px));margin:12vh auto 0;
+  background:var(--panel);border-radius:14px;box-shadow:0 24px 70px rgba(10,15,30,.35);
+  overflow:hidden;border:1px solid var(--line);animation:pop .18s;
+}
+.pal-box input{
+  width:100%;height:48px;border:none;border-bottom:1px solid var(--line);
+  padding:0 16px;outline:none;font-size:14px;background:transparent;
+}
+.pal-list{max-height:340px;overflow:auto;padding:6px}
+.pal-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;font-size:13px;cursor:pointer}
+.pal-item.on{background:rgba(91,108,255,.09);color:var(--accent)}
+.pal-item .k{margin-left:auto;font-size:10.5px;color:var(--txt3);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{
+  background:var(--txt);color:var(--bg);padding:9px 15px;border-radius:10px;font-size:12.5px;
+  box-shadow:0 10px 30px rgba(10,15,30,.25);animation:tin .22s;max-width:340px;
+}
+.toast.ok{background:var(--ok);color:#fff}
+.toast.err{background:var(--danger);color:#fff}
+.toast.out{opacity:0;transform:translateY(6px);transition:.3s}
+.toast-act{
+  margin-left:10px;padding:2px 9px;border-radius:6px;font-size:11.5px;font-weight:700;
+  background:rgba(255,255,255,.22);color:inherit;border:1px solid rgba(255,255,255,.3);
+}
+.toast-act:hover{background:rgba(255,255,255,.34)}
+html[data-theme="light"] .toast .toast-act{background:rgba(255,255,255,.18)}
+
+/* ---------- 移动端悬浮按钮 ---------- */
+.fab{
+  display:none;position:fixed;right:18px;z-index:60;width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:26px;
+  align-items:center;justify-content:center;line-height:1;
+  box-shadow:0 10px 26px rgba(91,108,255,.42);transition:.18s;
+}
+.fab:active{transform:scale(.94)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- suggestion panel ---------- */
+.sug{border:1px solid rgba(139,92,246,.25);background:linear-gradient(135deg,rgba(139,92,246,.06),rgba(91,108,255,.04));border-radius:12px;padding:12px}
+.sug .sh{font-size:12px;font-weight:650;color:var(--accent2);display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.sug-row{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:5px 0}
+.sug-row .tm{font-variant-numeric:tabular-nums;font-weight:650;color:var(--accent);min-width:44px}
+.sug-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug-row .du{font-size:11px;color:var(--txt3)}
+
+/* ---------- 身份徽标 ---------- */
+.mode-pill{
+  display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:20px;
+  font-size:11px;font-weight:600;background:rgba(91,108,255,.1);color:var(--accent);
+  border:1px solid rgba(91,108,255,.2);cursor:pointer;transition:.16s;
+}
+.mode-pill:hover{background:rgba(91,108,255,.18)}
+
+/* ---------- 倒计时 ---------- */
+.cd-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{
+  position:relative;border-radius:13px;padding:12px 14px;overflow:hidden;
+  border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);transition:.16s;
+}
+.cd:hover{transform:translateY(-2px);border-color:var(--txt3)}
+.cd .cd-t{font-size:11.5px;color:var(--txt2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+.cd .cd-n{font-size:26px;font-weight:750;letter-spacing:-1px;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.cd .cd-n small{font-size:11px;font-weight:500;color:var(--txt3);margin-left:2px;letter-spacing:0}
+.cd .cd-d{font-size:10.5px;color:var(--txt3);margin-top:2px}
+.cd .cd-x{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:var(--txt3);opacity:0;transition:.15s;font-size:11px}
+.cd:hover .cd-x{opacity:1}
+.cd .cd-x:hover{background:var(--line2);color:var(--danger)}
+.cd.hot{border-color:rgba(239,68,68,.35);background:linear-gradient(135deg,rgba(239,68,68,.07),transparent)}
+.cd.hot .cd-n{color:var(--danger)}
+.cd.warm{border-color:rgba(245,158,11,.3)}
+.cd.warm .cd-n{color:#d97706}
+.cd.add{display:grid;place-items:center;border-style:dashed;color:var(--txt3);font-size:12px;cursor:pointer;min-height:78px}
+.cd.add:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- 引导层 ---------- */
+.ob{position:fixed;inset:0;z-index:300;display:none;place-items:center;padding:20px;
+  background:radial-gradient(circle at 30% 20%,rgba(91,108,255,.16),transparent 55%),var(--bg)}
+.ob.on{display:grid}
+.ob-box{width:min(660px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 30px 80px rgba(10,15,30,.22);padding:32px;animation:pop .3s cubic-bezier(.2,.9,.3,1.05)}
+.ob-step{font-size:11px;color:var(--txt3);letter-spacing:1px;font-weight:600;margin-bottom:6px}
+.ob-box h2{font-size:23px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.ob-box .ob-sub{font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:22px}
+.ob-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ob-card{
+  border:1.5px solid var(--line);border-radius:15px;padding:18px;cursor:pointer;transition:.18s;
+  background:var(--panel2);text-align:left;
+}
+.ob-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 26px rgba(91,108,255,.12)}
+.ob-card.on{border-color:var(--accent);background:rgba(91,108,255,.07);box-shadow:0 0 0 3px rgba(91,108,255,.1)}
+.ob-card .em{font-size:26px;line-height:1}
+.ob-card .nm{font-size:15px;font-weight:650;margin:9px 0 4px}
+.ob-card .ds{font-size:11.5px;color:var(--txt2);line-height:1.65}
+.ob-tpls{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:300px;overflow:auto}
+.ob-tpl{border:1px solid var(--line);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.16s;background:var(--panel2)}
+.ob-tpl:hover{border-color:var(--accent)}
+.ob-tpl.on{border-color:var(--accent);background:rgba(91,108,255,.07)}
+.ob-tpl .tn{font-size:13px;font-weight:620}
+.ob-tpl .td{font-size:11px;color:var(--txt3);margin-top:3px;line-height:1.55}
+.ob-foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:10px}
+.ob-dots{display:flex;gap:5px}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.ob-dot.on{background:var(--accent);width:18px;border-radius:4px}
+
+/* ---------- 模板 ---------- */
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl{border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;background:var(--panel2);transition:.16s}
+.tpl:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tpl .th{display:flex;align-items:center;justify-content:space-between}
+.tpl .tn{font-size:13px;font-weight:650}
+.tpl .tb{font-size:9.5px;padding:1px 6px;border-radius:20px;background:rgba(91,108,255,.1);color:var(--accent);font-weight:600}
+.tpl .td{font-size:11px;color:var(--txt3);margin-top:5px;line-height:1.6}
+.tpl .tm2{font-size:10.5px;color:var(--txt3);margin-top:7px}
+
+@media(max-width:980px){
+  .ob-box{padding:22px}
+  .ob-cards,.ob-tpls,.tpl-grid{grid-template-columns:1fr}
+  .cd-row{grid-template-columns:repeat(2,1fr)}
+  .app{grid-template-columns:1fr}
+  .side{
+    position:fixed;bottom:0;left:0;right:0;top:auto;z-index:50;flex-direction:row;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:none;border-top:1px solid var(--line);
+    gap:0;justify-content:space-around;
+  }
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;flex:1;justify-content:space-around}
+  .nav button{flex-direction:column;gap:3px;font-size:10px;padding:6px 2px;align-items:center;justify-content:center;border-radius:9px}
+  .nav button.on{background:transparent;color:var(--accent)}
+  .view{padding:4px 14px 96px}
+  .top{padding:12px 14px}
+  .top h1{font-size:16px}
+  .search{display:none}
+  .hero{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .board{grid-template-columns:1fr}
+  .focus-wrap{grid-template-columns:1fr}
+  .quad{grid-template-columns:1fr}
+  .split,.split2{grid-template-columns:1fr}
+  .cell{min-height:74px}
+  .fring{width:200px;height:200px}
+  .fring .time{font-size:36px}
+  .fab{display:flex;bottom:calc(74px + env(safe-area-inset-bottom))}
+  #toasts{bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div><b>DayFlow</b><span>日序 · 时间操作系统</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="streak-mini">
+        <span>🔥</span><b id="miniStreak">0</b><span>天连续记录</span>
+      </div>
+      <button class="btn ghost sm" id="btnTheme" style="justify-content:center">切换主题</button>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <header class="top" id="top">
+      <div class="top-l">
+        <h1 id="vTitle">今日</h1>
+        <p id="vSub"></p>
+      </div>
+      <div class="top-r">
+        <div class="mode-pill" id="modePill" data-act="modeSwitch">💼 职场模式</div>
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="search" placeholder="搜索任务 / 按 /">
+        </div>
+        <button class="icon-btn" id="btnPalette" title="命令面板 Ctrl+K">⌘</button>
+        <button class="btn primary" id="btnQuick">＋ 新建</button>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<div class="palette" id="palette">
+  <div class="pal-mask" data-pclose></div>
+  <div class="pal-box">
+    <input id="palInput" placeholder="输入命令或搜索任务…">
+    <div class="pal-list" id="palList"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<button class="fab" id="fab" data-act="fabAdd" aria-label="新建任务">＋</button>
+<div class="ob" id="onboard"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   0. 基础工具
+============================================================ */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const WD = ['日','一','二','三','四','五','六'];
+
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const parseYMD = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (s, n) => { const d = parseYMD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parseYMD(a) - parseYMD(b)) / 86400000);
+const fmtDate = s => { const d = parseYMD(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + WD[d.getDay()]; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICON = {
+  today: '<path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1.4 1.4L8 4.8M4 12l1.4 1.4L8 10.8M4 18l1.4 1.4L8 16.8"/>',
+  focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  habit: '<path d="M12 3c3.2 4 5 6.2 5 9.2a5 5 0 01-10 0C7 9 8.5 7.5 9.5 6.5 10.5 8 12 8.5 12 3z"/>',
+  review: '<path d="M3 21h18"/><rect x="5" y="11" width="4" height="7" rx="1"/><rect x="11" y="6" width="4" height="12" rx="1"/><rect x="17" y="14" width="4" height="4" rx="1"/>',
+  set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  edit: '<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
+  drag: '<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>'
+};
+const ic = (k, s) => '<svg width="' + (s || 17) + '" height="' + (s || 17) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[k] + '</svg>';
+
+function toast(msg, type, action) {
+  const d = document.createElement('div');
+  d.className = 'toast ' + (type || '');
+  const span = document.createElement('span');
+  span.textContent = msg;
+  d.appendChild(span);
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'toast-act';
+    b.textContent = action.label;
+    b.onclick = () => { action.fn(); d.remove(); };
+    d.appendChild(b);
+  }
+  $('#toasts').appendChild(d);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 320); }, action ? 6000 : 2200);
+}
+
+/* ============================================================
+   1. 数据层
+============================================================ */
+const KEY = 'dayflow_v2';
+const DEF = {
+  tasks: [], habits: [], focus: [], moods: {}, courses: [], countdowns: [],
+  settings: {
+    name: '船长', theme: 'light', workStart: '09:00', workEnd: '21:30', pomo: 25, short: 5, long: 15, goal: 6,
+    mode: '', onboarded: false,
+    ai: { on: false, base: 'https://api.deepseek.com/v1', key: '', model: 'deepseek-chat' }
+  },
+  achievements: { unlocked: {} },
+  stats: { reports: 0, ai: 0, plans: 0, tpl: 0, backups: 0 },
+  meta: { created: today(), schema: 4, lastBackup: '' }
+};
+let NEED_MIGRATE = false;
+let DB = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEF));
+    const d = JSON.parse(raw);
+    const base = JSON.parse(JSON.stringify(DEF));
+    const out = Object.assign(base, d);
+    out.settings = Object.assign({}, DEF.settings, d.settings || {});
+    out.settings.ai = Object.assign({}, DEF.settings.ai, (d.settings && d.settings.ai) || {});
+    ['tasks','habits','focus','courses','countdowns'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    if (typeof out.moods !== 'object' || !out.moods) out.moods = {};
+    // 结构版本迁移（当前 v4：新增 achievements / stats）
+    out.meta = Object.assign({ created: today(), schema: 4, lastBackup: '' }, d.meta || {});
+    if (!out.meta.schema || out.meta.schema < 4) {
+      out.meta.schema = 4;
+      NEED_MIGRATE = true;
+    }
+    if (!Array.isArray(d.countdowns)) NEED_MIGRATE = true;
+    if (!out.achievements || typeof out.achievements !== 'object') out.achievements = { unlocked: {} };
+    if (!out.achievements.unlocked) out.achievements.unlocked = {};
+    if (!out.stats || typeof out.stats !== 'object') { out.stats = { reports: 0, ai: 0, plans: 0, tpl: 0, backups: 0 }; NEED_MIGRATE = true; }
+    return out;
+  } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch (e) { toast('保存失败：存储空间可能已满', 'err'); }
+}
+
+/* ============================================================
+   2. 智能解析引擎
+   支持：日期 / 时间 / 重复 / 分类 / 项目 / 优先级 / 时长 / 提醒
+============================================================ */
+function nextWeekday(wd, addWeek) {
+  const d = new Date();
+  const cur = d.getDay() === 0 ? 7 : d.getDay();
+  let diff = wd - cur;
+  if (diff < 0) diff += 7;
+  if (addWeek) diff += 7;
+  d.setDate(d.getDate() + diff);
+  return ymd(d);
+}
+
+function parseQuick(raw) {
+  let s = ' ' + String(raw || '') + ' ';
+  const o = { title: '', date: today(), time: '', repeat: 'none', cat: '', pri: 0, dur: 30, project: '', remind: false, note: '' };
+  let m;
+
+  // 分类 #xx
+  s = s.replace(/#([^\s#!@]+)/g, (_, c) => { o.cat = c; return ' '; });
+  // 项目 @xx
+  s = s.replace(/@([^\s#!@]+)/g, (_, p) => { o.project = p; return ' '; });
+  // 提醒
+  if (/🔔/.test(s)) { o.remind = true; s = s.replace(/🔔/g, ' '); }
+  else if (/提醒/.test(s)) { o.remind = true; s = s.replace(/提醒/g, ' '); }
+  // 优先级：独立的 ! / !! 标记（句尾或句中均可）
+  s = s.replace(/(^|\s)(!{1,3})(?=\s|$)/g, (_, pre, bang) => {
+    o.pri = bang.length >= 2 ? 2 : 1;
+    return pre;
+  });
+  // 兜底：紧贴标题末尾的 !!
+  m = s.match(/(!{1,3})\s*$/);
+  if (m) { o.pri = m[1].length >= 2 ? 2 : 1; s = s.slice(0, m.index); }
+
+  // 重复
+  let repeatWd = 0;
+  if ((m = s.match(/每(?:周|星期|礼拜)([一二三四五六日天])/))) {
+    o.repeat = 'weekly';
+    repeatWd = '一二三四五六日'.indexOf(m[1]) + 1;
+    s = s.replace(m[0], ' ');
+  } else if ((m = s.match(/每(?:个)?月(\d{1,2})[号日]/))) {
+    o.repeat = 'monthly';
+    s = s.replace(m[0], ' ');
+  } else if (/工作日/.test(s)) {
+    o.repeat = 'workday'; s = s.replace(/工作日/g, ' ');
+  } else if (/每(?:天|日)|天天/.test(s)) {
+    o.repeat = 'daily'; s = s.replace(/每(?:天|日)|天天/g, ' ');
+  } else if (/每(?:周|星期|礼拜)/.test(s)) {
+    o.repeat = 'weekly'; s = s.replace(/每(?:周|星期|礼拜)/g, ' ');
+  }
+
+  // 时间
+  m = s.match(/(凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜里)?\s*(\d{1,2})\s*(?:[:：]\s*(\d{1,2})|点\s*(半|\d{1,2})?)\s*分?/);
+  if (m) {
+    let h = +m[2], mi = 0;
+    if (m[3] !== undefined) mi = +m[3];
+    else if (m[4] === '半') mi = 30;
+    else if (m[4]) mi = +m[4];
+    const mer = m[1] || '';
+    if (/下午|傍晚|晚上|夜里/.test(mer) && h < 12) h += 12;
+    if (/中午/.test(mer) && h < 12) h = 12;
+    if (/凌晨/.test(mer) && h === 12) h = 0;
+    if (h >= 0 && h < 24 && mi < 60) { o.time = pad(h) + ':' + pad(mi); s = s.replace(m[0], ' '); }
+  }
+
+  // 相对时间：N分钟后 / N小时后 / 半小时后 / 一会儿（必须早于「时长」解析）
+  let relMin = null;
+  if ((m = s.match(/(\d+)\s*(?:分钟|min)\s*(?:之)?后/))) {
+    relMin = +m[1]; s = s.replace(m[0], ' ');
+  } else if ((m = s.match(/(\d+(?:\.\d+)?)\s*(?:个)?\s*(?:小时|钟头)\s*(?:之)?后/))) {
+    relMin = Math.round(parseFloat(m[1]) * 60); s = s.replace(m[0], ' ');
+  } else if (/半(?:个)?小时(?:之)?后/.test(s)) {
+    relMin = 30; s = s.replace(/半(?:个)?小时(?:之)?后/g, ' ');
+  } else if (/一会儿|待会儿|过会儿/.test(s)) {
+    relMin = 30; s = s.replace(/一会儿|待会儿|过会儿/g, ' ');
+  }
+
+  // 时长
+  if ((m = s.match(/(\d+(?:\.\d+)?)\s*(?:个)?\s*(?:小时|钟头|h|H)/))) {
+    o.dur = Math.round(parseFloat(m[1]) * 60); s = s.replace(m[0], ' ');
+  } else if ((m = s.match(/(\d+)\s*分钟/))) {
+    o.dur = +m[1]; s = s.replace(m[0], ' ');
+  }
+
+  // 日期
+  const now = new Date();
+  let dateSet = false;
+  if ((m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) {
+    o.date = ymd(new Date(+m[1], +m[2] - 1, +m[3])); s = s.replace(m[0], ' '); dateSet = true;
+  } else if ((m = s.match(/(\d{1,2})月(\d{1,2})[日号]/))) {
+    let y = now.getFullYear();
+    let d = new Date(y, +m[1] - 1, +m[2]);
+    if (d < new Date(y, now.getMonth(), now.getDate())) d.setFullYear(y + 1);
+    o.date = ymd(d); s = s.replace(m[0], ' '); dateSet = true;
+  } else if (/明早|明天早上|明天上午/.test(s)) {
+    o.date = addDays(today(), 1); if (!o.time) o.time = '08:00';
+    s = s.replace(/明早|明天早上|明天上午/g, ' '); dateSet = true;
+  } else if (/明晚|明天晚上/.test(s)) {
+    o.date = addDays(today(), 1); if (!o.time) o.time = '20:00';
+    s = s.replace(/明晚|明天晚上/g, ' '); dateSet = true;
+  } else if (/今晚|今天晚上|今夜/.test(s)) {
+    o.date = today(); if (!o.time) o.time = '20:00';
+    s = s.replace(/今晚|今天晚上|今夜/g, ' '); dateSet = true;
+  } else if (/大后天/.test(s)) {
+    o.date = addDays(today(), 3); s = s.replace(/大后天/g, ' '); dateSet = true;
+  } else if (/后天/.test(s)) {
+    o.date = addDays(today(), 2); s = s.replace(/后天/g, ' '); dateSet = true;
+  } else if (/明天|明日/.test(s)) {
+    o.date = addDays(today(), 1); s = s.replace(/明天|明日/g, ' '); dateSet = true;
+  } else if (/今天|今日/.test(s)) {
+    o.date = today(); s = s.replace(/今天|今日/g, ' '); dateSet = true;
+  } else if ((m = s.match(/(下|本|这)?(?:周|星期|礼拜)([一二三四五六日天])/))) {
+    const wd = '一二三四五六日'.indexOf(m[2]) + 1;
+    o.date = nextWeekday(wd, m[1] === '下');
+    s = s.replace(m[0], ' '); dateSet = true;
+  } else if ((m = s.match(/(\d{1,2})[号日]/))) {
+    let d = new Date(now.getFullYear(), now.getMonth(), +m[1]);
+    if (+m[1] < now.getDate()) d.setMonth(d.getMonth() + 1);
+    o.date = ymd(d); s = s.replace(m[0], ' '); dateSet = true;
+  }
+
+  // 没写日期但有重复规则：落到第一个符合的日子
+  if (!dateSet) {
+    if (repeatWd) {
+      o.date = nextWeekday(repeatWd, false);
+    } else if (o.repeat === 'workday') {
+      let d = today(), dt = parseYMD(d);
+      while (dt.getDay() === 0 || dt.getDay() === 6) { d = addDays(d, 1); dt = parseYMD(d); }
+      o.date = d;
+    }
+  }
+
+  // 相对时间落到具体时刻
+  if (relMin != null && !o.time) {
+    const t0 = new Date();
+    t0.setMinutes(t0.getMinutes() + relMin);
+    o.time = pad(t0.getHours()) + ':' + pad(t0.getMinutes());
+    if (!dateSet) o.date = ymd(t0);
+  }
+
+  // 口语修饰词清理（"开完会之后去买咖啡" → "买咖啡"）
+  s = s.replace(/^\s*(开完会|下班|吃完饭|到公司|回家)(?:之后|以后|后)?\s*/, ' ');
+  s = s.replace(/^\s*(然后|接着|之后|以后|顺便)\s*/, ' ');
+
+  o.title = s.replace(/\s+/g, ' ').trim();
+  if (!o.title) o.title = '未命名安排';
+  return o;
+}
+
+function advanceDate(dateStr, repeat) {
+  if (repeat === 'daily') return addDays(dateStr, 1);
+  if (repeat === 'workday') {
+    let d = addDays(dateStr, 1), dt = parseYMD(d);
+    while (dt.getDay() === 0 || dt.getDay() === 6) { d = addDays(d, 1); dt = parseYMD(d); }
+    return d;
+  }
+  if (repeat === 'weekly') return addDays(dateStr, 7);
+  if (repeat === 'monthly') {
+    const d = parseYMD(dateStr), day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return ymd(d);
+  }
+  return null;
+}
+
+/* ---------- 智能排程：把未排时间的今日任务塞进空档 ---------- */
+function toMin(t) { const p = t.split(':').map(Number); return p[0] * 60 + p[1]; }
+function toHM(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+
+function buildFreeSlots(dateStr) {
+  const st = toMin(DB.settings.workStart || '09:00');
+  const en = toMin(DB.settings.workEnd || '21:30');
+  const busy = [];
+  DB.tasks.forEach(t => {
+    if (t.date === dateStr && t.time && t.st !== 'done') {
+      busy.push([toMin(t.time), toMin(t.time) + (t.dur || 30)]);
+    }
+  });
+  DB.courses.forEach(c => {
+    const wd = parseYMD(dateStr).getDay() || 7;
+    if (c.day === wd) {
+      const s0 = 8 * 60 + (c.start - 1) * 50;
+      busy.push([s0, s0 + (c.span || 2) * 50]);
+    }
+  });
+  // 午休 12:00-13:30 视为占用
+  if (st < 810 && en > 720) busy.push([Math.max(st, 720), Math.min(en, 810)]);
+  busy.sort((a, b) => a[0] - b[0]);
+  const free = [];
+  let cur = st;
+  busy.forEach(b => {
+    if (b[0] > cur) free.push([cur, Math.min(b[0], en)]);
+    cur = Math.max(cur, b[1]);
+  });
+  if (cur < en) free.push([cur, en]);
+  // 12:00-13:30 午饭时段不算可用
+  return free.map(f => [Math.max(f[0], st), Math.min(f[1], en)]).filter(f => f[1] - f[0] >= 20);
+}
+
+function suggestSchedule(dateStr) {
+  const slots = buildFreeSlots(dateStr);
+  const pool = DB.tasks
+    .filter(t => t.date === dateStr && !t.time && t.st !== 'done')
+    .sort((a, b) => (b.pri || 0) - (a.pri || 0) || (b.dur || 30) - (a.dur || 30));
+  const out = [];
+  let si = 0, cursor = slots.length ? slots[0][0] : 0;
+  pool.forEach(t => {
+    const dur = t.dur || 30;
+    while (si < slots.length) {
+      const s = slots[si];
+      if (cursor < s[0]) cursor = s[0];
+      if (cursor + dur <= s[1]) {
+        // 整点对齐更自然
+        const aligned = Math.ceil(cursor / 5) * 5;
+        if (aligned + dur <= s[1]) cursor = aligned;
+        out.push({ id: t.id, title: t.title, time: toHM(cursor), dur: dur, pri: t.pri });
+        cursor += dur + 10;
+        break;
+      }
+      si++; if (si < slots.length) cursor = slots[si][0];
+    }
+  });
+  return out;
+}
+
+/* ---------- 冲突检测 ---------- */
+function detectConflicts(dateStr) {
+  const list = DB.tasks.filter(t => t.date === dateStr && t.time && t.st !== 'done')
+    .sort((a, b) => toMin(a.time) - toMin(b.time));
+  const res = [];
+  for (let i = 0; i < list.length - 1; i++) {
+    const a = list[i], b = list[i + 1];
+    const aEnd = toMin(a.time) + (a.dur || 30);
+    if (aEnd > toMin(b.time)) res.push({ a: a, b: b });
+  }
+  return res;
+}
+
+/* ---------- 日报 / 周报生成 ---------- */
+function buildReport(kind) {
+  const isWeek = kind === 'week';
+  const start = isWeek ? addDays(today(), -6) : today();
+  const range = DB.tasks.filter(t => t.date >= start && t.date <= today());
+  const done = range.filter(t => t.st === 'done');
+  const undone = range.filter(t => t.st !== 'done');
+  const focusMin = DB.focus.filter(f => f.date >= start && f.date <= today())
+    .reduce((s, f) => s + (f.minutes || 0), 0);
+  const catMap = {};
+  done.forEach(t => { const k = t.cat || '未分类'; catMap[k] = (catMap[k] || 0) + 1; });
+  const catLine = Object.keys(catMap).sort((a, b) => catMap[b] - catMap[a])
+    .map(k => k + ' ' + catMap[k] + ' 项').join('、') || '—';
+  const habits = DB.habits.map(h => {
+    const n = (h.records || []).filter(d => d >= start && d <= today()).length;
+    return n ? h.name + ' ' + n + ' 次' : null;
+  }).filter(Boolean).join('、') || '—';
+  const moodDays = Object.keys(DB.moods).filter(d => d >= start && d <= today()).length;
+
+  const lines = [];
+  lines.push((isWeek ? '# 本周工作小结' : '# 今日小结'));
+  lines.push('周期：' + start + ' ~ ' + today());
+  lines.push('');
+  lines.push('## 一、完成情况');
+  lines.push('- 完成 ' + done.length + ' 项 / 计划 ' + range.length + ' 项，完成率 ' +
+    (range.length ? Math.round(done.length / range.length * 100) : 0) + '%');
+  lines.push('- 投入专注 ' + Math.round(focusMin / 60 * 10) / 10 + ' 小时（' + focusMin + ' 分钟）');
+  if (done.length) {
+    lines.push('');
+    lines.push('## 二、已完成事项');
+    done.slice(0, 20).forEach(t => {
+      lines.push('- [' + (t.cat || '未分类') + '] ' + t.title + (t.project ? '（' + t.project + '）' : ''));
+    });
+  }
+  if (undone.length) {
+    lines.push('');
+    lines.push('## 三、待推进');
+    undone.slice(0, 15).forEach(t => {
+      const d = diffDays(t.date, today());
+      lines.push('- ' + t.title + '｜' + t.date + (d < 0 ? '（已逾期 ' + (-d) + ' 天）' : d === 0 ? '（今天）' : '（' + d + ' 天后）'));
+    });
+  }
+  lines.push('');
+  lines.push('## 四、习惯与状态');
+  lines.push('- 习惯打卡：' + habits);
+  lines.push('- 心情记录：' + moodDays + ' 天');
+  lines.push('- 精力分布：' + catLine);
+  lines.push('');
+  lines.push('## 五、下一步');
+  lines.push('- 优先处理逾期与高优先级事项');
+  lines.push('- 保持每日 1 个番茄的深度工作时间');
+  return lines.join('\n');
+}
+
+/* ============================================================
+   2.5 AI 增强解析（可选，OpenAI 兼容接口）
+   - Key 只存本机 localStorage，不经过任何中转
+   - 未配置时全部走本地规则引擎，功能不降级
+============================================================ */
+function aiCfg() { return DB.settings.ai || {}; }
+function aiReady() {
+  const a = aiCfg();
+  return !!(a.on && a.key && a.base && a.model);
+}
+
+async function callAI(messages) {
+  const a = aiCfg();
+  const url = String(a.base).replace(/\/+$/, '') + '/chat/completions';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.key },
+      body: JSON.stringify({ model: a.model, temperature: 0.2, stream: false, messages: messages }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error('HTTP ' + res.status + (txt ? ' ' + txt.slice(0, 90) : ''));
+    }
+    const j = await res.json();
+    const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!c) throw new Error('接口返回为空');
+    return c;
+  } catch (e) {
+    clearTimeout(timer);
+    if (e.name === 'AbortError') throw new Error('请求超时（20 秒）');
+    if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message || '')) {
+      throw new Error('网络或跨域失败：该服务商可能不允许浏览器直连，换 DeepSeek / 硅基流动等支持 CORS 的地址');
+    }
+    throw e;
+  }
+}
+
+/* 从模型输出里稳健地抠出 JSON（兼容 ```json 包裹、前后废话） */
+function extractJSON(text) {
+  let t = String(text).trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+  const i = t.search(/[\[{]/);
+  if (i < 0) return null;
+  const open = t[i], close = open === '[' ? ']' : '}';
+  let depth = 0, inStr = false, escp = false;
+  for (let k = i; k < t.length; k++) {
+    const ch = t[k];
+    if (inStr) {
+      if (escp) escp = false;
+      else if (ch === '\\') escp = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === open) depth++;
+    else if (ch === close) {
+      depth--;
+      if (depth === 0) {
+        try { return JSON.parse(t.slice(i, k + 1)); } catch (e) { return null; }
+      }
+    }
+  }
+  return null;
+}
+
+function aiSystemPrompt() {
+  const d = new Date();
+  return '你是一个中文任务解析器，把用户输入转成结构化任务。' +
+    '今天是 ' + today() + '（周' + WD[d.getDay()] + '），当前时间 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '。\n' +
+    '字段规则：\n' +
+    '- title：任务标题，去掉时间词、语气词、指代，动词开头，不超过 30 字\n' +
+    '- date：YYYY-MM-DD，未提及日期用今天\n' +
+    '- time：HH:mm 24 小时制，未提及留空字符串\n' +
+    '- dur：预估分钟（整数），默认 30\n' +
+    '- cat：分类，只能是 工作 / 学习 / 生活 / 健康 / 会议 / 财务 之一，判断不出留空\n' +
+    '- project：所属项目，未提及留空\n' +
+    '- pri：0 普通 / 1 重要 / 2 紧急\n' +
+    '- repeat：none / daily / workday / weekly / monthly\n' +
+    '- remind：布尔，是否到点提醒\n' +
+    '- note：补充信息，可为空\n' +
+    '输出严格 JSON：{"tasks":[{...}]}。一句话输出一条；多行内容（会议纪要、聊天记录）拆成多条可独立执行的任务。不要输出解释文字。';
+}
+
+function normalizeAITask(o) {
+  const t = { title: '', date: today(), time: '', dur: 30, cat: '', project: '', pri: 0, repeat: 'none', remind: false, note: '', st: 'todo' };
+  if (!o || typeof o !== 'object') return t;
+  t.title = String(o.title || o.task || o.name || '').trim().slice(0, 60) || '未命名安排';
+  const d = String(o.date || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) t.date = d;
+  const tm = String(o.time || '').trim();
+  if (/^\d{1,2}:\d{1,2}$/.test(tm)) {
+    const p = tm.split(':');
+    if (+p[0] < 24 && +p[1] < 60) t.time = pad(+p[0]) + ':' + pad(+p[1]);
+  }
+  const du = parseInt(o.dur || o.duration, 10);
+  if (du > 0 && du <= 600) t.dur = du;
+  if (o.cat) t.cat = String(o.cat).slice(0, 12);
+  if (o.project) t.project = String(o.project).slice(0, 20);
+  const pr = parseInt(o.pri, 10);
+  if (pr === 1 || pr === 2) t.pri = pr;
+  const rp = String(o.repeat || 'none');
+  if (['none', 'daily', 'workday', 'weekly', 'monthly'].indexOf(rp) > -1) t.repeat = rp;
+  t.remind = !!o.remind;
+  if (o.note) t.note = String(o.note).slice(0, 300);
+  return t;
+}
+
+async function aiParseOne(text) {
+  const raw = await callAI([
+    { role: 'system', content: aiSystemPrompt() },
+    { role: 'user', content: text }
+  ]);
+  const j = extractJSON(raw);
+  let arr = null;
+  if (Array.isArray(j)) arr = j;
+  else if (j && Array.isArray(j.tasks)) arr = j.tasks;
+  if (!arr || !arr.length) throw new Error('AI 没解析出任务');
+  bumpStat('ai'); save();
+  return normalizeAITask(arr[0]);
+}
+
+async function aiParseMany(text) {
+  const raw = await callAI([
+    { role: 'system', content: aiSystemPrompt() },
+    { role: 'user', content: text }
+  ]);
+  const j = extractJSON(raw);
+  let arr = null;
+  if (Array.isArray(j)) arr = j;
+  else if (j && Array.isArray(j.tasks)) arr = j.tasks;
+  if (!arr || !arr.length) throw new Error('AI 没解析出任务');
+  bumpStat('ai'); save();
+  return arr.map(normalizeAITask);
+}
+
+async function aiTest() {
+  const el = $('#aiStatus');
+  if (el) { el.textContent = '测试中…'; el.style.color = 'var(--txt3)'; }
+  try {
+    const r = await callAI([{ role: 'user', content: '只回复 OK' }]);
+    if (el) { el.textContent = '连接成功 ✓ ' + String(r).slice(0, 20); el.style.color = 'var(--ok)'; }
+    return true;
+  } catch (e) {
+    if (el) { el.textContent = '失败：' + e.message; el.style.color = 'var(--danger)'; }
+    return false;
+  }
+}
+
+
+/* ============================================================
+   2.6 身份模式 / 模板库 / 倒计时
+============================================================ */
+const MODES = {
+  student: {
+    key: 'student', label: '学生', icon: '🎓',
+    calLabel: '课表', calDefault: 'week',
+    ph: '明天9点 高数课 #学习 / 周五 交实验报告 !!',
+    stats2: { label: '作业 DDL', unit: '项' },
+    tpls: ['exam', 'kaoyan', 'paper', 'daily']
+  },
+  work: {
+    key: 'work', label: '职场', icon: '💼',
+    calLabel: '日历', calDefault: 'month',
+    ph: '明天10点 需求评审 @新版App 1小时 🔔',
+    stats2: { label: '本周会议', unit: '场' },
+    tpls: ['weekly', 'project', 'report', 'oneone']
+  }
+};
+function curMode() { return MODES[DB.settings.mode] || MODES.work; }
+
+const TEMPLATES = {
+  exam: {
+    name: '期末冲刺周', mode: 'student', badge: '学生',
+    desc: '7 天复习节奏：梳理 → 刷题 → 突破 → 模拟 → 查漏',
+    habits: [{ name: '背单词 20 分钟', icon: '📖' }, { name: '23:30 前睡', icon: '🌙' }],
+    countdowns: [{ title: '期末考试', d: 30, color: '#ef4444' }],
+    tasks: [
+      { t: '梳理考试范围与重点章节', d: 0, time: '09:00', dur: 60, cat: '学习', pri: 2 },
+      { t: '第一轮：核心公式与概念', d: 0, time: '14:00', dur: 120, cat: '学习', pri: 2 },
+      { t: '刷真题选择题 50 道', d: 1, time: '09:30', dur: 90, cat: '学习', pri: 1 },
+      { t: '整理错题本', d: 1, time: '20:00', dur: 45, cat: '学习', pri: 1 },
+      { t: '第二轮：重点题型突破', d: 2, time: '09:00', dur: 120, cat: '学习', pri: 2 },
+      { t: '背诵大题答题模板', d: 3, time: '08:30', dur: 60, cat: '学习', pri: 1 },
+      { t: '限时模拟考一次', d: 4, time: '09:00', dur: 120, cat: '学习', pri: 2 },
+      { t: '查漏补缺 + 回看错题', d: 5, time: '10:00', dur: 90, cat: '学习', pri: 1 },
+      { t: '考前最后过一遍笔记', d: 6, time: '09:00', dur: 60, cat: '学习', pri: 2 }
+    ]
+  },
+  kaoyan: {
+    name: '考研每日节奏', mode: 'student', badge: '学生',
+    desc: '早中晚三段式：英语 + 专业课 + 政治，每天重复',
+    habits: [{ name: '单词 50 个', icon: '📖' }, { name: '运动 20 分钟', icon: '🏃' }],
+    countdowns: [{ title: '考研初试', d: 120, color: '#8b5cf6' }],
+    tasks: [
+      { t: '背单词 + 长难句', d: 0, time: '07:30', dur: 60, cat: '学习', pri: 2, repeat: 'daily' },
+      { t: '专业课精读一章', d: 0, time: '09:00', dur: 180, cat: '学习', pri: 2, repeat: 'daily' },
+      { t: '政治刷题 30 道', d: 0, time: '15:00', dur: 60, cat: '学习', pri: 1, repeat: 'daily' },
+      { t: '真题阅读 2 篇 + 复盘', d: 0, time: '19:30', dur: 90, cat: '学习', pri: 1, repeat: 'daily' }
+    ]
+  },
+  paper: {
+    name: '论文 / 大作业周', mode: 'student', badge: '学生',
+    desc: '从选题到定稿的 5 步拆解，避免最后一晚通宵',
+    habits: [{ name: '每天写 500 字', icon: '✍️' }],
+    countdowns: [{ title: '论文提交', d: 14, color: '#f59e0b' }],
+    tasks: [
+      { t: '确定选题与大纲', d: 0, time: '10:00', dur: 90, cat: '学习', pri: 2 },
+      { t: '收集文献 10 篇并做笔记', d: 1, time: '14:00', dur: 120, cat: '学习', pri: 1 },
+      { t: '写完绪论与文献综述', d: 3, time: '09:00', dur: 150, cat: '学习', pri: 2 },
+      { t: '完成主体实验/分析', d: 6, time: '09:00', dur: 180, cat: '学习', pri: 2 },
+      { t: '通读修改 + 查重', d: 10, time: '14:00', dur: 120, cat: '学习', pri: 2 },
+      { t: '定稿提交', d: 13, time: '20:00', dur: 30, cat: '学习', pri: 2 }
+    ]
+  },
+  daily: {
+    name: '学生日常模板', mode: 'student', badge: '学生',
+    desc: '上课 + 作业 + 运动 + 复盘，稳定的一天',
+    habits: [{ name: '早起 7:00', icon: '☀️' }, { name: '阅读 20 分钟', icon: '📖' }],
+    tasks: [
+      { t: '上课（按课表）', d: 0, time: '08:00', dur: 180, cat: '学习', pri: 1 },
+      { t: '写今天的作业', d: 0, time: '19:00', dur: 90, cat: '学习', pri: 2 },
+      { t: '运动 30 分钟', d: 0, time: '17:00', dur: 30, cat: '健康', pri: 0 },
+      { t: '今天学了什么（3 句话复盘）', d: 0, time: '22:00', dur: 15, cat: '学习', pri: 0 }
+    ]
+  },
+  weekly: {
+    name: '高效一周', mode: 'work', badge: '职场',
+    desc: '周一规划 → 周中执行 → 周五复盘，节奏稳定',
+    habits: [{ name: '每天先做最重要的 1 件', icon: '🎯' }],
+    tasks: [
+      { t: '梳理本周 3 个关键目标', d: 0, time: '09:00', dur: 30, cat: '工作', pri: 2 },
+      { t: '深度工作块（关消息）', d: 0, time: '09:30', dur: 120, cat: '工作', pri: 2 },
+      { t: '处理邮件与消息（集中一次）', d: 0, time: '14:00', dur: 30, cat: '工作', pri: 1 },
+      { t: '周中检查进度，调整排期', d: 2, time: '17:00', dur: 30, cat: '工作', pri: 1 },
+      { t: '整理本周成果与数据', d: 4, time: '15:00', dur: 45, cat: '工作', pri: 1 },
+      { t: '写周报并发送', d: 4, time: '17:30', dur: 30, cat: '工作', pri: 2 }
+    ]
+  },
+  project: {
+    name: '项目启动包', mode: 'work', badge: '职场',
+    desc: '立项 → 拆解 → 排期 → 评审，一套跑完',
+    habits: [{ name: '每日站会同步', icon: '🎯' }],
+    countdowns: [{ title: '项目上线', d: 21, color: '#5b6cff' }],
+    tasks: [
+      { t: '明确项目目标与成功指标', d: 0, time: '10:00', dur: 60, cat: '工作', pri: 2, project: '项目' },
+      { t: '拆解里程碑与任务清单', d: 1, time: '10:00', dur: 90, cat: '工作', pri: 2, project: '项目' },
+      { t: '排期并确认资源', d: 2, time: '14:00', dur: 60, cat: '工作', pri: 1, project: '项目' },
+      { t: '需求/方案评审会', d: 3, time: '10:00', dur: 90, cat: '会议', pri: 2, project: '项目', remind: true },
+      { t: '输出项目周报', d: 5, time: '17:00', dur: 30, cat: '工作', pri: 1, project: '项目' }
+    ]
+  },
+  report: {
+    name: '述职 / 复盘准备', mode: 'work', badge: '职场',
+    desc: '把一年的事变成 10 页能讲清的材料',
+    habits: [{ name: '每天记一条成果', icon: '📌' }],
+    countdowns: [{ title: '述职答辩', d: 10, color: '#ef4444' }],
+    tasks: [
+      { t: '罗列本周期所有产出与数据', d: 0, time: '10:00', dur: 60, cat: '工作', pri: 2 },
+      { t: '挑出 3 个最有说服力的成果', d: 1, time: '10:00', dur: 45, cat: '工作', pri: 2 },
+      { t: '用 STAR 法写成故事线', d: 2, time: '14:00', dur: 90, cat: '工作', pri: 1 },
+      { t: '做 PPT（10 页以内）', d: 4, time: '09:30', dur: 150, cat: '工作', pri: 2 },
+      { t: '对着镜子讲 3 遍', d: 6, time: '20:00', dur: 45, cat: '工作', pri: 1 }
+    ]
+  },
+  oneone: {
+    name: '会议日模板', mode: 'work', badge: '职场',
+    desc: '会前准备 → 会中记录 → 会后跟进，不漏 action',
+    habits: [{ name: '会议纪要当天发', icon: '✍️' }],
+    tasks: [
+      { t: '会前：确认议题与材料', d: 0, time: '09:00', dur: 20, cat: '会议', pri: 1 },
+      { t: '会议：需求对齐', d: 0, time: '10:00', dur: 60, cat: '会议', pri: 2, remind: true },
+      { t: '会后：整理纪要并发群', d: 0, time: '11:10', dur: 30, cat: '工作', pri: 2 },
+      { t: '跟进 action items', d: 1, time: '09:30', dur: 45, cat: '工作', pri: 1 }
+    ]
+  }
+};
+
+function applyTemplate(id) {
+  const t = TEMPLATES[id];
+  if (!t) return 0;
+  const d0 = today();
+  let n = 0;
+  t.tasks.forEach(x => {
+    DB.tasks.push({
+      id: uid(), title: x.t, date: addDays(d0, x.d || 0), time: x.time || '',
+      dur: x.dur || 30, cat: x.cat || '', pri: x.pri || 0, repeat: x.repeat || 'none',
+      project: x.project || '', note: '', subs: [], remind: !!x.remind, st: 'todo', created: Date.now()
+    });
+    n++;
+  });
+  (t.habits || []).forEach(h => {
+    if (!DB.habits.some(y => y.name === h.name)) {
+      DB.habits.push({ id: uid(), name: h.name, icon: h.icon || '●', records: [] });
+    }
+  });
+  (t.countdowns || []).forEach(c => {
+    if (!DB.countdowns.some(y => y.title === c.title)) {
+      DB.countdowns.push({ id: uid(), title: c.title, date: addDays(d0, c.d || 30), color: c.color || '#5b6cff' });
+    }
+  });
+  bumpStat('tpl');
+  save();
+  return n;
+}
+
+function cdLeft(c) { return diffDays(c.date, today()); }
+function cdCls(n) { return n <= 3 ? 'hot' : n <= 7 ? 'warm' : ''; }
+
+/* ============================================================
+   2.7 留存：成就系统 + 周回顾
+============================================================ */
+function startOfWeek(d) {
+  const dt = parseYMD(d);
+  return addDays(d, -((dt.getDay() || 7) - 1));
+}
+
+function computeStats() {
+  const done = DB.tasks.filter(t => t.st === 'done');
+  const focusMin = DB.focus.reduce((s, f) => s + (f.minutes || 0), 0);
+  const byDay = {};
+  DB.focus.forEach(f => { byDay[f.date] = (byDay[f.date] || 0) + 1; });
+  const maxDayPomo = Object.keys(byDay).reduce((m, k) => Math.max(m, byDay[k]), 0);
+  const bestHabitStreak = DB.habits.reduce((m, h) => Math.max(m, habitStreak(h)), 0);
+  const studyDone = done.filter(t => /学习|作业|课程|考试|论文/.test(t.cat || '')).length;
+  return {
+    totalTasks: DB.tasks.length,
+    doneTasks: done.length,
+    focusMin: focusMin,
+    maxDayPomo: maxDayPomo,
+    bestHabitStreak: bestHabitStreak,
+    studyDone: studyDone,
+    streak: recordStreak(),
+    reports: (DB.stats && DB.stats.reports) || 0,
+    ai: (DB.stats && DB.stats.ai) || 0,
+    plans: (DB.stats && DB.stats.plans) || 0,
+    tpl: (DB.stats && DB.stats.tpl) || 0,
+    backups: (DB.stats && DB.stats.backups) || 0
+  };
+}
+
+const BADGES = [
+  { id: 'first_task', n: '第一步', i: '🌱', d: '创建第一条任务', test: s => s.totalTasks >= 1 },
+  { id: 'first_done', n: '开了个头', i: '✅', d: '完成第一项任务', test: s => s.doneTasks >= 1 },
+  { id: 'ten_done', n: '小有成效', i: '🎯', d: '累计完成 10 项', test: s => s.doneTasks >= 10, prog: s => [Math.min(s.doneTasks, 10), 10] },
+  { id: 'fifty_done', n: '效率机器', i: '⚡', d: '累计完成 50 项', test: s => s.doneTasks >= 50, prog: s => [Math.min(s.doneTasks, 50), 50] },
+  { id: 'hundred_done', n: '百步穿杨', i: '🏆', d: '累计完成 100 项', test: s => s.doneTasks >= 100, prog: s => [Math.min(s.doneTasks, 100), 100] },
+  { id: 'streak3', n: '三天不辍', i: '🔥', d: '连续记录 3 天', test: s => s.streak >= 3, prog: s => [Math.min(s.streak, 3), 3] },
+  { id: 'streak7', n: '一周坚持', i: '📅', d: '连续记录 7 天', test: s => s.streak >= 7, prog: s => [Math.min(s.streak, 7), 7] },
+  { id: 'streak30', n: '月度自律', i: '👑', d: '连续记录 30 天', test: s => s.streak >= 30, prog: s => [Math.min(s.streak, 30), 30] },
+  { id: 'focus1h', n: '进入状态', i: '🍅', d: '累计专注 1 小时', test: s => s.focusMin >= 60, prog: s => [Math.min(s.focusMin, 60), 60] },
+  { id: 'focus10h', n: '深度工作', i: '🧠', d: '累计专注 10 小时', test: s => s.focusMin >= 600, prog: s => [Math.min(s.focusMin, 600), 600] },
+  { id: 'focus50h', n: '心流大师', i: '🌊', d: '累计专注 50 小时', test: s => s.focusMin >= 3000, prog: s => [Math.min(s.focusMin, 3000), 3000] },
+  { id: 'pomo4', n: '一天四番茄', i: '⏱', d: '单日完成 4 个番茄', test: s => s.maxDayPomo >= 4, prog: s => [Math.min(s.maxDayPomo, 4), 4] },
+  { id: 'habit7', n: '习惯养成中', i: '🌿', d: '任一习惯连续 7 天', test: s => s.bestHabitStreak >= 7, prog: s => [Math.min(s.bestHabitStreak, 7), 7] },
+  { id: 'habit21', n: '21 天法则', i: '🌳', d: '任一习惯连续 21 天', test: s => s.bestHabitStreak >= 21, prog: s => [Math.min(s.bestHabitStreak, 21), 21] },
+  { id: 'student10', n: '学有所成', i: '📚', d: '完成 10 项学习任务', mode: 'student', test: s => s.studyDone >= 10, prog: s => [Math.min(s.studyDone, 10), 10] },
+  { id: 'report5', n: '周报达人', i: '📄', d: '生成 5 次总结', mode: 'work', test: s => s.reports >= 5, prog: s => [Math.min(s.reports, 5), 5] },
+  { id: 'ai10', n: 'AI 搭档', i: '✨', d: '用 AI 解析 10 次', test: s => s.ai >= 10, prog: s => [Math.min(s.ai, 10), 10] },
+  { id: 'plan5', n: '排程高手', i: '🧭', d: '使用智能排程 5 次', test: s => s.plans >= 5, prog: s => [Math.min(s.plans, 5), 5] },
+  { id: 'tpl1', n: '站在巨人肩上', i: '📦', d: '使用过一次模板', test: s => s.tpl >= 1 },
+  { id: 'backup1', n: '有备无患', i: '💾', d: '导出过一次备份', test: s => s.backups >= 1 }
+];
+
+let achBusy = false;
+function checkAchievements() {
+  if (achBusy) return;
+  if (!DB.achievements || !DB.achievements.unlocked) DB.achievements = { unlocked: {} };
+  achBusy = true;
+  let fresh = [];
+  try {
+    const st = computeStats();
+    BADGES.forEach(b => {
+      if (DB.achievements.unlocked[b.id]) return;
+      if (b.mode && DB.settings.mode && b.mode !== DB.settings.mode) return;
+      if (b.test(st)) {
+        DB.achievements.unlocked[b.id] = today();
+        fresh.push(b);
+      }
+    });
+  } catch (e) { /* 计算失败不影响主流程 */ }
+  achBusy = false;
+  if (fresh.length) {
+    save();
+    fresh.forEach((b, i) => setTimeout(() => {
+      toast('🎉 解锁成就「' + b.n + '」 ' + b.i, 'ok');
+    }, i * 500));
+  }
+}
+
+function bumpStat(k) {
+  if (!DB.stats) DB.stats = { reports: 0, ai: 0, plans: 0, tpl: 0, backups: 0 };
+  DB.stats[k] = (DB.stats[k] || 0) + 1;
+}
+
+/* ---------- 本周回顾数据 ---------- */
+function weeklyReview() {
+  const d0 = today();
+  const ws = startOfWeek(d0);
+  const lws = addDays(ws, -7);
+  const lwe = addDays(ws, -1);
+
+  const inThis = DB.tasks.filter(t => t.date >= ws && t.date <= d0);
+  const inLast = DB.tasks.filter(t => t.date >= lws && t.date <= lwe);
+  const doneThis = inThis.filter(t => t.st === 'done').length;
+  const doneLast = inLast.filter(t => t.st === 'done').length;
+
+  const focusThis = DB.focus.filter(f => f.date >= ws && f.date <= d0)
+    .reduce((s, f) => s + (f.minutes || 0), 0);
+
+  const byDay = {};
+  inThis.forEach(t => { if (t.st === 'done') byDay[t.date] = (byDay[t.date] || 0) + 1; });
+  let bestDay = '', bestN = 0;
+  Object.keys(byDay).forEach(k => { if (byDay[k] > bestN) { bestN = byDay[k]; bestDay = k; } });
+
+  const catMap = {};
+  inThis.filter(t => t.st === 'done').forEach(t => { const k = t.cat || '未分类'; catMap[k] = (catMap[k] || 0) + 1; });
+  let topCat = '', topN = 0;
+  Object.keys(catMap).forEach(k => { if (catMap[k] > topN) { topN = catMap[k]; topCat = k; } });
+
+  return {
+    ws: ws, doneThis: doneThis, doneLast: doneLast, delta: doneThis - doneLast,
+    planned: inThis.length, focusThis: focusThis, bestDay: bestDay, bestN: bestN,
+    topCat: topCat, topN: topN, streak: recordStreak(),
+    badges: Object.keys(DB.achievements.unlocked || {}).length
+  };
+}
+
+function weekVerdict(r) {
+  if (r.planned === 0) return '这周还没开始记。挑一件最小的事做掉，比计划一整天有用。';
+  if (r.delta > 0) return '比上周多完成 ' + r.delta + ' 项，节奏在往上走，保持住。';
+  if (r.delta < 0) return '比上周少了 ' + (-r.delta) + ' 项。先看看是不是这周排得太满，而不是自己不够努力。';
+  if (r.doneThis > 0) return '和上周持平，稳。稳比爆发更难。';
+  return '排了 ' + r.planned + ' 项但还没动。把第一件拆小到 10 分钟，先推起来。';
+}
+
+
+/* ============================================================
+   3. 状态与任务操作
+============================================================ */
+const state = {
+  view: 'today',
+  cal: { y: new Date().getFullYear(), m: new Date().getMonth(), sub: 'month', sel: today() },
+  taskView: 'list',
+  filter: 'all',
+  search: '',
+  paletteIdx: 0,
+  paletteItems: [],
+  ob: { step: 1, mode: '', tpl: '' }
+};
+
+const tasksOf = d => DB.tasks.filter(t => t.date === d)
+  .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+const isDone = t => t.st === 'done';
+
+function upsertTask(data) {
+  if (data.id) {
+    const i = DB.tasks.findIndex(t => t.id === data.id);
+    if (i > -1) DB.tasks[i] = Object.assign(DB.tasks[i], data);
+  } else {
+    data.id = uid();
+    data.created = Date.now();
+    if (!data.st) data.st = 'todo';
+    DB.tasks.push(data);
+  }
+  save();
+}
+
+function toggleTask(id) {
+  const t = DB.tasks.find(x => x.id === id);
+  if (!t) return;
+  if (t.st === 'done') { t.st = 'todo'; save(); render(); return; }
+  t.st = 'done';
+  t.doneAt = Date.now();
+  if (t.repeat && t.repeat !== 'none') {
+    const nd = advanceDate(t.date, t.repeat);
+    if (nd) {
+      DB.tasks.push({
+        id: uid(), title: t.title, date: nd, time: t.time, dur: t.dur, cat: t.cat, pri: t.pri,
+        repeat: t.repeat, project: t.project, note: t.note, subs: [], remind: t.remind,
+        st: 'todo', created: Date.now()
+      });
+    }
+  }
+  save();
+  toast('完成一项 ✓', 'ok');
+  render();
+}
+
+function delTask(id) {
+  const i = DB.tasks.findIndex(t => t.id === id);
+  if (i < 0) return;
+  const removed = DB.tasks[i];
+  DB.tasks.splice(i, 1);
+  save(); render();
+  toast('已删除：' + removed.title, '', {
+    label: '撤销',
+    fn: () => {
+      DB.tasks.splice(Math.min(i, DB.tasks.length), 0, removed);
+      save(); render();
+      toast('已恢复', 'ok');
+    }
+  });
+}
+
+/* ============================================================
+   4. 通用组件
+============================================================ */
+function closeModal() { $('#modalRoot').classList.remove('on'); $('#modalRoot').innerHTML = ''; }
+
+function modal(title, bodyHTML, onMount, footerHTML) {
+  const root = $('#modalRoot');
+  root.innerHTML =
+    '<div class="mask" data-close></div>' +
+    '<div class="sheet">' +
+      '<div class="sheet-h"><h3>' + esc(title) + '</h3>' +
+        '<button class="icon-btn" data-close style="border:none">✕</button></div>' +
+      '<div class="sheet-b">' + bodyHTML + '</div>' +
+      (footerHTML ? '<div class="sheet-f">' + footerHTML + '</div>' : '') +
+    '</div>';
+  root.classList.add('on');
+  $$('[data-close]', root).forEach(b => b.onclick = closeModal);
+  if (onMount) onMount(root);
+  const first = root.querySelector('input,textarea');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+
+/* ---------- 任务编辑弹窗 ---------- */
+function taskModal(id, presetDate) {
+  const t = id ? DB.tasks.find(x => x.id === id) : null;
+  const d = t || {
+    title: '', date: presetDate || today(), time: '', dur: 30, cat: '', pri: 0,
+    repeat: 'none', project: '', note: '', subs: [], remind: false, st: 'todo'
+  };
+  const cats = Array.from(new Set(DB.tasks.map(x => x.cat).filter(Boolean)));
+  const projects = Array.from(new Set(DB.tasks.map(x => x.project).filter(Boolean)));
+  const catOpts = ['<option value="">未分类</option>'].concat(
+    cats.map(c => '<option value="' + esc(c) + '"' + (c === d.cat ? ' selected' : '') + '>' + esc(c) + '</option>')
+  ).join('');
+  const projOpts = ['<option value="">无项目</option>'].concat(
+    projects.map(c => '<option value="' + esc(c) + '"' + (c === d.project ? ' selected' : '') + '>' + esc(c) + '</option>')
+  ).join('');
+
+  const body =
+    '<div class="form">' +
+      '<div class="frow"><label>标题</label><input id="fTitle" value="' + esc(d.title) + '" placeholder="要做什么"></div>' +
+      '<div class="f3">' +
+        '<div class="frow"><label>日期</label><input type="date" id="fDate" value="' + d.date + '"></div>' +
+        '<div class="frow"><label>时间</label><input type="time" id="fTime" value="' + (d.time || '') + '"></div>' +
+        '<div class="frow"><label>时长(分)</label><input type="number" id="fDur" value="' + (d.dur || 30) + '" min="5" step="5"></div>' +
+      '</div>' +
+      '<div class="f3">' +
+        '<div class="frow"><label>分类</label><select id="fCat">' + catOpts + '</select></div>' +
+        '<div class="frow"><label>项目</label><select id="fProj">' + projOpts + '</select></div>' +
+        '<div class="frow"><label>优先级</label><select id="fPri">' +
+          '<option value="0"' + (d.pri === 0 ? ' selected' : '') + '>普通</option>' +
+          '<option value="1"' + (d.pri === 1 ? ' selected' : '') + '>重要</option>' +
+          '<option value="2"' + (d.pri === 2 ? ' selected' : '') + '>紧急</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div class="f2">' +
+        '<div class="frow"><label>重复</label><select id="fRepeat">' +
+          '<option value="none"' + (d.repeat === 'none' ? ' selected' : '') + '>不重复</option>' +
+          '<option value="daily"' + (d.repeat === 'daily' ? ' selected' : '') + '>每天</option>' +
+          '<option value="workday"' + (d.repeat === 'workday' ? ' selected' : '') + '>工作日</option>' +
+          '<option value="weekly"' + (d.repeat === 'weekly' ? ' selected' : '') + '>每周</option>' +
+          '<option value="monthly"' + (d.repeat === 'monthly' ? ' selected' : '') + '>每月</option>' +
+        '</select></div>' +
+        '<div class="frow"><label>提醒</label><select id="fRemind">' +
+          '<option value="0"' + (!d.remind ? ' selected' : '') + '>关闭</option>' +
+          '<option value="1"' + (d.remind ? ' selected' : '') + '>到点提醒</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div class="frow"><label>子任务（每行一个）</label><textarea id="fSubs" placeholder="拆分步骤，一行一个">' +
+        esc((d.subs || []).map(x => x.t).join('\n')) + '</textarea></div>' +
+      '<div class="frow"><label>备注</label><textarea id="fNote">' + esc(d.note || '') + '</textarea></div>' +
+    '</div>';
+
+  const footer =
+    (id ? '<button class="btn danger" id="fDel">删除</button>' : '') +
+    '<button class="btn" data-close>取消</button>' +
+    '<button class="btn primary" id="fSave">保存</button>';
+
+  modal(id ? '编辑任务' : '新建任务', body, root => {
+    root.querySelector('#fSave').onclick = () => {
+      const title = root.querySelector('#fTitle').value.trim();
+      if (!title) { toast('标题不能为空', 'err'); return; }
+      const subs = root.querySelector('#fSubs').value.split('\n')
+        .map(x => x.trim()).filter(Boolean)
+        .map((txt, i) => {
+          const old = (d.subs || [])[i];
+          return { t: txt, done: old && old.t === txt ? old.done : false };
+        });
+      const data = {
+        id: id || undefined,
+        title: title,
+        date: root.querySelector('#fDate').value || today(),
+        time: root.querySelector('#fTime').value || '',
+        dur: parseInt(root.querySelector('#fDur').value) || 30,
+        cat: root.querySelector('#fCat').value,
+        project: root.querySelector('#fProj').value,
+        pri: parseInt(root.querySelector('#fPri').value) || 0,
+        repeat: root.querySelector('#fRepeat').value,
+        remind: root.querySelector('#fRemind').value === '1',
+        subs: subs,
+        note: root.querySelector('#fNote').value.trim()
+      };
+      if (id) data.st = d.st;
+      upsertTask(data);
+      closeModal(); render();
+      toast(id ? '已更新' : '已添加', 'ok');
+    };
+    const del = root.querySelector('#fDel');
+    if (del) del.onclick = () => {
+      if (!confirm('确定删除这条任务？')) return;
+      delTask(id); closeModal();
+    };
+  }, footer);
+}
+
+/* ============================================================
+   5. 视图：今日
+============================================================ */
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 6) return '夜深了';
+  if (h < 11) return '早上好';
+  if (h < 14) return '中午好';
+  if (h < 18) return '下午好';
+  if (h < 23) return '晚上好';
+  return '夜深了';
+}
+
+function ringSVG(pct, size) {
+  const r = size / 2 - 7;
+  const c = 2 * Math.PI * r;
+  return '<svg width="' + size + '" height="' + size + '">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="7"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="url(#grad)" stroke-width="7" ' +
+      'stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c - c * pct / 100) + '"/>' +
+    '<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent2)"/></linearGradient></defs></svg>';
+}
+
+function taskItemHTML(t, opts) {
+  opts = opts || {};
+  const d = diffDays(t.date, today());
+  const overdue = d < 0 && t.st !== 'done';
+  const subs = t.subs || [];
+  const subDone = subs.filter(s => s.done).length;
+  return '<div class="titem' + (isDone(t) ? ' done' : '') + '" data-id="' + t.id + '"' +
+      (opts.drag ? ' draggable="true"' : '') + '>' +
+    '<div class="chk" data-act="toggle">' + ic('check', 12) + '</div>' +
+    (t.pri ? '<div class="pri-dot pri-' + t.pri + '"></div>' : '') +
+    '<div class="t-body">' +
+      '<div class="t-title">' + esc(t.title) + '</div>' +
+      '<div class="t-meta">' +
+        (t.time ? '<span class="tm">' + ic('clock', 11) + t.time + '</span>' : '') +
+        (opts.showDate ? '<span class="tm">' + fmtDate(t.date) + '</span>' : '') +
+        (overdue ? '<span class="tm dday hot">逾期 ' + (-d) + ' 天</span>' : '') +
+        (t.cat ? '<span class="tag">' + esc(t.cat) + '</span>' : '') +
+        (t.project ? '<span class="tag">' + esc(t.project) + '</span>' : '') +
+        (t.repeat && t.repeat !== 'none' ? '<span class="tm">↻ ' +
+          ({ daily: '每天', workday: '工作日', weekly: '每周', monthly: '每月' }[t.repeat] || '') + '</span>' : '') +
+        (subs.length ? '<span class="tm">' + subDone + '/' + subs.length + '</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="t-actions">' +
+      '<button data-act="edit" title="编辑">' + ic('edit', 14) + '</button>' +
+      '<button data-act="del" title="删除">' + ic('trash', 14) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderToday() {
+  const d0 = today();
+  const list = tasksOf(d0);
+  const doneN = list.filter(isDone).length;
+  const pct = list.length ? Math.round(doneN / list.length * 100) : 0;
+  const focusMin = DB.focus.filter(f => f.date === d0).reduce((s, f) => s + (f.minutes || 0), 0);
+  const weekStart = addDays(d0, -(parseYMD(d0).getDay() || 7) + 1);
+  const weekN = DB.tasks.filter(t => t.date >= weekStart && t.date <= addDays(weekStart, 6)).length;
+  const streak = recordStreak();
+
+  // 未来 7 天截止
+  const upcoming = DB.tasks.filter(t => t.st !== 'done' && t.date >= d0 && t.date <= addDays(d0, 7))
+    .filter(t => t.date !== d0)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99'))
+    .slice(0, 5);
+
+  const conflicts = detectConflicts(d0);
+  const mood = DB.moods[d0] || {};
+  const habits = DB.habits;
+  const remind = list.filter(t => t.remind && t.time && t.st !== 'done');
+  const md = curMode();
+
+  // 模式化第二张指标卡
+  let stat2v = 0;
+  if (DB.settings.mode === 'student') {
+    stat2v = DB.tasks.filter(t => t.st !== 'done' && t.date >= d0 && t.date <= addDays(d0, 7)
+      && /学习|作业|课程|考试|论文/.test(t.cat || '')).length;
+  } else {
+    stat2v = DB.tasks.filter(t => t.date >= weekStart && t.date <= addDays(weekStart, 6)
+      && /会议|评审|汇报/.test((t.cat || '') + (t.title || ''))).length;
+  }
+
+  let html = '';
+
+  html += '<div class="grid">';
+
+  // hero
+  html += '<div class="hero">' +
+    '<div><h2>' + greeting() + '，' + esc(DB.settings.name) + ' 👋</h2>' +
+    '<div class="date">' + fmtDate(d0) + ' · ' + (list.length ? '今天有 ' + list.length + ' 项安排' : '今天还很空，安排点什么？') + '</div>' +
+    '<div class="tip">' + (conflicts.length
+      ? '⚠️ 检测到 ' + conflicts.length + ' 处时间冲突，建议调整'
+      : pct >= 80 ? '节奏很稳，保持这个状态 ✨' : '一次只做一件事，先把最重要那件推起来') + '</div></div>' +
+    '<div class="ring">' + ringSVG(pct, 104) +
+      '<div class="val">' + pct + '%<small>今日完成</small></div></div>' +
+  '</div>';
+
+  // 倒计时
+  html += '<div class="card"><div class="card-h"><h3>⏳ 倒计时</h3>' +
+    '<button class="btn sm ghost" data-act="cdAdd">＋ 添加</button></div>' +
+    '<div class="cd-row">' +
+      DB.countdowns.slice().sort((a, b) => a.date.localeCompare(b.date)).map(c => {
+        const n = cdLeft(c);
+        return '<div class="cd ' + cdCls(n) + '">' +
+          '<div class="cd-x" data-act="cdDel" data-cid="' + c.id + '">✕</div>' +
+          '<div class="cd-t">' + esc(c.title) + '</div>' +
+          '<div class="cd-n">' + (n < 0 ? '已过' : 'D-' + n) + '<small>' + (n < 0 ? Math.abs(n) + '天' : '天') + '</small></div>' +
+          '<div class="cd-d">' + c.date.slice(5) + ' · ' + (n < 0 ? '已结束' : n === 0 ? '就是今天' : '还剩 ' + n + ' 天') + '</div>' +
+        '</div>';
+      }).join('') +
+      (DB.countdowns.length < 4
+        ? '<div class="cd add" data-act="cdAdd">＋ 加个倒计时<br><span style="font-size:10px;opacity:.7">考试 / 上线 / 答辩</span></div>'
+        : '') +
+    '</div>' +
+    (DB.countdowns.length ? '' : '<div style="font-size:11.5px;color:var(--txt3);margin-top:9px">还没有倒计时。设一个目标日，让每一天都有紧迫感。</div>') +
+  '</div>';
+
+  // stats
+  html += '<div class="stats">' +
+    '<div class="stat"><div class="k">' + ic('check', 12) + ' 今日待办</div><div class="v">' + doneN + '<span>/' + list.length + '</span></div></div>' +
+    '<div class="stat"><div class="k">' + ic('cal', 12) + ' ' + md.stats2.label + '</div><div class="v">' + stat2v + '<span>' + md.stats2.unit + '</span></div></div>' +
+    '<div class="stat"><div class="k">' + ic('focus', 12) + ' 今日专注</div><div class="v">' + focusMin + '<span>分钟</span></div></div>' +
+    '<div class="stat"><div class="k">' + ic('habit', 12) + ' 连续记录</div><div class="v">' + streak + '<span>天</span></div></div>' +
+  '</div>';
+
+  // 智能排程入口
+  const unscheduled = list.filter(t => !t.time && t.st !== 'done');
+  if (unscheduled.length) {
+    html += '<div class="sug"><div class="sh">' + ic('spark', 14) + ' 智能排程：还有 ' + unscheduled.length + ' 项没排时间</div>' +
+      '<div style="font-size:12px;color:var(--txt2);margin-bottom:9px">按优先级和预估时长，自动填进今天的空闲时段。</div>' +
+      '<button class="btn ai sm" data-act="autoPlan">一键排进今天</button></div>';
+  }
+
+  // 主区两栏
+  html += '<div class="split">';
+
+  // 左：今日安排 + 快速添加
+  html += '<div class="grid">';
+  html += '<div class="card"><div class="card-h"><h3>今日安排 <span class="sub">' + doneN + '/' + list.length + '</span></h3>' +
+    '<button class="btn sm ghost" data-act="addToday">＋ 添加</button></div>' +
+    '<div class="tlist" id="todayList">' +
+      (list.length ? list.map(t => taskItemHTML(t, { drag: true })).join('') : '<div class="empty">今天还没有安排<br>在下面输入框说一句人话就行</div>') +
+    '</div>' +
+    (conflicts.length ? '<div style="margin-top:10px;font-size:11.5px;color:var(--danger)">⚠️ ' +
+      esc(conflicts[0].a.title) + ' 与 ' + esc(conflicts[0].b.title) + ' 时间重叠</div>' : '') +
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>快速添加 <span class="sub">说人话就行</span></h3>' +
+      '<div style="display:flex;gap:6px">' +
+        (aiReady()
+          ? '<button class="btn ai sm" id="qAI" title="用大模型理解更口语的表达">✨ AI 解析</button>' +
+            '<button class="btn sm" data-act="aiBatch" title="把会议纪要拆成任务清单">纪要转任务</button>'
+          : '<button class="btn sm" data-act="goAi" title="配置后可理解更口语的表达">✨ 开启 AI 解析</button>') +
+      '</div></div>' +
+    '<div class="qadd"><input id="qAdd" placeholder="' + esc(curMode().ph) + '"><button class="btn primary" id="qBtn">添加</button></div>' +
+    '<div class="qprev" id="qPrev"></div>' +
+    '<div class="qhint">支持：<code>明天</code><code>下周一</code><code>12月25日</code> · <code>9点</code><code>下午3:30</code> · ' +
+    '<code>#分类</code><code>@项目</code> · <code>1小时</code> · <code>每天/每周/工作日/每月</code> · <code>!</code>重要 <code>!!</code>紧急 · <code>🔔</code>提醒' +
+    (aiReady() ? ' · 更口语的说法点 <b>AI 解析</b>' : '') + '</div>' +
+  '</div>';
+
+  html += '</div>';
+
+  // 右：截止 + 记录 + 习惯 + 提醒
+  html += '<div class="grid">';
+
+  html += '<div class="card"><div class="card-h"><h3>⏳ 临近截止</h3><span class="sub">未来 7 天</span></div>' +
+    (upcoming.length ? '<div class="tlist">' + upcoming.map(t => {
+      const dd = diffDays(t.date, today());
+      return '<div class="titem" data-id="' + t.id + '" data-act="open">' +
+        '<div class="chk" data-act="toggle">' + ic('check', 12) + '</div>' +
+        '<div class="t-body"><div class="t-title">' + esc(t.title) + '</div>' +
+        '<div class="t-meta"><span class="tm">' + fmtDate(t.date) + '</span>' +
+        '<span class="tm dday ' + (dd <= 1 ? 'hot' : dd <= 3 ? 'warm' : '') + '">' + (dd === 0 ? '今天' : dd + ' 天后') + '</span>' +
+        (t.cat ? '<span class="tag">' + esc(t.cat) + '</span>' : '') + '</div></div></div>';
+    }).join('') + '</div>' : '<div class="empty">未来 7 天没有待办，安排得挺松 ☕</div>') +
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>今日记录</h3><span class="sub">' + d0 + '</span></div>' +
+    '<div class="moods" id="moods">' +
+      ['😄','🙂','😐','😕','😫','🔥'].map((m, i) =>
+        '<button class="mood' + (mood.mood === i + 1 ? ' on' : '') + '" data-mood="' + (i + 1) + '">' + m + '</button>').join('') +
+    '</div>' +
+    '<textarea class="note" id="moodNote" placeholder="写一句今天的心情或收获…">' + esc(mood.text || '') + '</textarea>' +
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>习惯打卡</h3>' +
+    '<button class="btn sm ghost" data-act="habitManage">管理</button></div>' +
+    (habits.length ? '<div class="hchips">' + habits.map(h => {
+      const on = (h.records || []).indexOf(d0) > -1;
+      return '<button class="hchip' + (on ? ' on' : '') + '" data-habit="' + h.id + '">' +
+        '<span class="fl">' + (h.icon || '●') + '</span>' + esc(h.name) +
+        '<span style="font-size:10px;opacity:.7">' + habitStreak(h) + '天</span></button>';
+    }).join('') + '</div>' : '<div class="empty">还没有习惯，去添加一个 →</div>') +
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>即将提醒</h3><span class="sub">需保持页面打开</span></div>' +
+    (remind.length ? '<div class="tlist">' + remind.map(t =>
+      '<div class="titem"><div class="t-body"><div class="t-title">' + esc(t.title) + '</div>' +
+      '<div class="t-meta"><span class="tm">🔔 ' + t.time + '</span></div></div></div>').join('') + '</div>'
+      : '<div class="empty">暂无带提醒的安排<br>新建时把「提醒」打开即可</div>') +
+    '<div style="font-size:10.5px;color:var(--txt3);margin-top:10px;line-height:1.6">' +
+      '到点会响铃并闪烁标签页。浏览器标签页关闭后无法提醒，重要事项建议同时设手机闹钟。</div>' +
+  '</div>';
+
+  html += '</div></div></div>';
+  return html;
+}
+
+function recordStreak() {
+  // 有任务完成或有心情记录的连续天数
+  const days = new Set();
+  DB.tasks.forEach(t => { if (isDone(t)) days.add(t.date); });
+  Object.keys(DB.moods).forEach(d => days.add(d));
+  DB.habits.forEach(h => (h.records || []).forEach(d => days.add(d)));
+  let n = 0, cur = today();
+  if (!days.has(cur)) cur = addDays(cur, -1);
+  while (days.has(cur)) { n++; cur = addDays(cur, -1); }
+  return n;
+}
+
+function habitStreak(h) {
+  const set = new Set(h.records || []);
+  let n = 0, cur = today();
+  if (!set.has(cur)) cur = addDays(cur, -1);
+  while (set.has(cur)) { n++; cur = addDays(cur, -1); }
+  return n;
+}
+
+/* ============================================================
+   6. 视图：日历 / 课表
+============================================================ */
+function renderCalendar() {
+  const { y, m, sub, sel } = state.cal;
+  let html = '<div class="grid">';
+
+  html += '<div class="calbar">' +
+    '<div style="display:flex;align-items:center;gap:10px">' +
+      '<button class="icon-btn" data-act="calPrev">‹</button>' +
+      '<b style="font-size:15px;min-width:96px;text-align:center">' + y + ' 年 ' + (m + 1) + ' 月</b>' +
+      '<button class="icon-btn" data-act="calNext">›</button>' +
+      '<button class="btn sm ghost" data-act="calToday">今天</button>' +
+    '</div>' +
+    '<div class="seg">' +
+      '<button class="' + (sub === 'month' ? 'on' : '') + '" data-act="calSub" data-sub="month">月历</button>' +
+      '<button class="' + (sub === 'week' ? 'on' : '') + '" data-act="calSub" data-sub="week">课表</button>' +
+    '</div>' +
+  '</div>';
+
+  if (sub === 'month') {
+    html += '<div class="card" style="padding:14px">';
+    html += '<div class="cal">';
+    ['一','二','三','四','五','六','日'].forEach(w => { html += '<div class="wd">' + w + '</div>'; });
+
+    const first = new Date(y, m, 1);
+    let offset = first.getDay() === 0 ? 6 : first.getDay() - 1;
+    const start = new Date(y, m, 1 - offset);
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const ds = ymd(d);
+      const inMonth = d.getMonth() === m;
+      const list = tasksOf(ds);
+      const cls = ['cell'];
+      if (!inMonth) cls.push('dim');
+      if (ds === today()) cls.push('today');
+      if (ds === sel) cls.push('sel');
+      html += '<div class="' + cls.join(' ') + '" data-act="calSel" data-date="' + ds + '" data-drop="' + ds + '">' +
+        '<div class="d"><span>' + d.getDate() + '</span>' +
+        (list.length ? '<span style="font-size:9.5px;color:var(--txt3)">' + list.filter(isDone).length + '/' + list.length + '</span>' : '') +
+        '</div>';
+      list.slice(0, 3).forEach(t => {
+        html += '<div class="ev' + (isDone(t) ? ' done' : '') + (t.pri === 2 ? ' hi' : '') + '" draggable="true" data-id="' + t.id + '">' +
+          (t.time ? t.time + ' ' : '') + esc(t.title) + '</div>';
+      });
+      if (list.length > 3) html += '<div class="more">+' + (list.length - 3) + '</div>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+
+    // 选中日详情
+    const selList = tasksOf(sel);
+    html += '<div class="card"><div class="card-h"><h3>' + fmtDate(sel) + ' 的安排</h3>' +
+      '<button class="btn sm" data-act="addOn" data-date="' + sel + '">＋ 添加</button></div>' +
+      (selList.length ? '<div class="tlist">' + selList.map(t => taskItemHTML(t)).join('') + '</div>'
+        : '<div class="empty">这天还没有安排</div>') + '</div>';
+  } else {
+    // 课表
+    html += '<div class="card" style="padding:14px">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+      '<div style="font-size:12px;color:var(--txt3)">按周展示课程，支持午间与晚课</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn sm ai" data-act="courseImport">📷 图片导入</button>' +
+        '<button class="btn sm" data-act="courseAdd">＋ 加课程</button>' +
+      '</div></div>';
+    html += '<div class="cal" style="grid-template-columns:repeat(7,1fr)">';
+    ['周一','周二','周三','周四','周五','周六','周日'].forEach(w => { html += '<div class="wd">' + w + '</div>'; });
+    for (let day = 1; day <= 7; day++) {
+      const cs = DB.courses.filter(c => c.day === day).sort((a, b) => a.start - b.start);
+      html += '<div class="cell" style="min-height:120px;cursor:default">';
+      if (!cs.length) html += '<div style="font-size:11px;color:var(--txt3);padding-top:6px">—</div>';
+      cs.forEach(c => {
+        html += '<div style="border-left:3px solid ' + (c.color || '#5b6cff') + ';background:var(--panel2);' +
+          'border-radius:6px;padding:4px 6px;margin-bottom:4px;cursor:pointer" data-act="courseEdit" data-cid="' + c.id + '">' +
+          '<div style="font-size:11.5px;font-weight:600;line-height:1.3">' + esc(c.name) + '</div>' +
+          '<div style="font-size:10px;color:var(--txt3)">第' + c.start + '-' + (c.start + (c.span || 2) - 1) + '节' +
+          (c.room ? ' · ' + esc(c.room) : '') + '</div>' +
+          (c.weeks ? '<div style="font-size:9.5px;color:var(--txt3);opacity:.85">' + esc(c.weeks) + '</div>' : '') +
+          '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   7. 视图：任务（列表 / 看板 / 四象限）
+============================================================ */
+function filteredTasks() {
+  let arr = DB.tasks.slice();
+  const f = state.filter;
+  if (f === 'today') arr = arr.filter(t => t.date === today());
+  else if (f === 'week') arr = arr.filter(t => t.date >= today() && t.date <= addDays(today(), 7));
+  else if (f === 'overdue') arr = arr.filter(t => t.date < today() && t.st !== 'done');
+  else if (f === 'done') arr = arr.filter(isDone);
+  else if (f === 'active') arr = arr.filter(t => t.st !== 'done');
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    arr = arr.filter(t => (t.title + ' ' + (t.cat || '') + ' ' + (t.project || '') + ' ' + (t.note || '')).toLowerCase().indexOf(q) > -1);
+  }
+  return arr.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '99').localeCompare(b.time || '99'));
+}
+
+function renderTasks() {
+  const list = filteredTasks();
+  let html = '<div class="grid">';
+
+  html += '<div class="calbar" style="margin-bottom:0">' +
+    '<div class="seg">' +
+      [['list','列表'],['board','看板'],['quad','四象限']].map(([k, n]) =>
+        '<button class="' + (state.taskView === k ? 'on' : '') + '" data-act="taskView" data-v="' + k + '">' + n + '</button>').join('') +
+    '</div>' +
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+      '<div class="seg">' +
+        [['all','全部'],['active','未完成'],['today','今天'],['week','本周'],['overdue','逾期'],['done','已完成']].map(([k, n]) =>
+          '<button class="' + (state.filter === k ? 'on' : '') + '" data-act="filter" data-f="' + k + '">' + n + '</button>').join('') +
+      '</div>' +
+      '<button class="btn primary sm" data-act="newTask">＋ 新建</button>' +
+    '</div>' +
+  '</div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty">没有符合条件的任务</div></div>';
+    return html + '</div>';
+  }
+
+  if (state.taskView === 'list') {
+    const groups = {};
+    list.forEach(t => { (groups[t.date] = groups[t.date] || []).push(t); });
+    html += '<div class="card"><div class="tlist">';
+    Object.keys(groups).sort().forEach(d => {
+      const dd = diffDays(d, today());
+      html += '<div style="display:flex;align-items:center;gap:8px;margin:10px 0 4px">' +
+        '<span style="font-size:11.5px;font-weight:650;color:var(--txt2)">' + fmtDate(d) + '</span>' +
+        (dd === 0 ? '<span class="tag p0">今天</span>' : dd === 1 ? '<span class="tag">明天</span>' :
+          dd < 0 ? '<span class="tag p2">逾期 ' + (-dd) + ' 天</span>' : '') +
+        '<span style="font-size:11px;color:var(--txt3)">' + groups[d].length + ' 项</span></div>';
+      groups[d].forEach(t => { html += taskItemHTML(t); });
+    });
+    html += '</div></div>';
+  } else if (state.taskView === 'board') {
+    const cols = [
+      { k: 'todo', n: '待办' }, { k: 'doing', n: '进行中' }, { k: 'done', n: '已完成' }
+    ];
+    html += '<div class="board">';
+    cols.forEach(c => {
+      const items = list.filter(t => (t.st || 'todo') === c.k);
+      html += '<div class="col" data-dropst="' + c.k + '">' +
+        '<div class="col-h"><span>' + c.n + '</span><span class="n">' + items.length + '</span></div>';
+      items.forEach(t => {
+        html += '<div class="kcard" draggable="true" data-id="' + t.id + '" data-act="open">' +
+          '<div class="kt">' + esc(t.title) + '</div>' +
+          '<div class="km">' + (t.time ? '<span>' + t.time + '</span>' : '') +
+          '<span>' + fmtDate(t.date) + '</span>' +
+          (t.cat ? '<span class="tag">' + esc(t.cat) + '</span>' : '') +
+          (t.pri ? '<span class="tag p' + t.pri + '">' + (t.pri === 2 ? '紧急' : '重要') + '</span>' : '') +
+          '</div></div>';
+      });
+      if (!items.length) html += '<div style="font-size:11.5px;color:var(--txt3);text-align:center;padding:16px 0">拖到这里</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  } else {
+    const q1 = list.filter(t => t.pri >= 1 && diffDays(t.date, today()) <= 3 && t.st !== 'done');
+    const q2 = list.filter(t => t.pri >= 1 && diffDays(t.date, today()) > 3 && t.st !== 'done');
+    const q3 = list.filter(t => t.pri === 0 && diffDays(t.date, today()) <= 3 && t.st !== 'done');
+    const q4 = list.filter(t => t.pri === 0 && diffDays(t.date, today()) > 3 && t.st !== 'done');
+    const box = (cls, title, sub, arr) =>
+      '<div class="qbox ' + cls + '"><div class="qh"><span>' + title + '</span><span style="color:var(--txt3);font-weight:400">' + sub + ' · ' + arr.length + '</span></div>' +
+      (arr.length ? arr.slice(0, 8).map(t => '<div class="qitem" data-act="open" data-id="' + t.id + '">' +
+        (t.pri ? '<span class="pri-dot pri-' + t.pri + '" style="margin:0"></span>' : '') +
+        '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.title) + '</span>' +
+        '<span style="font-size:10.5px;color:var(--txt3)">' + (diffDays(t.date, today()) <= 0 ? '今天' : diffDays(t.date, today()) + '天') + '</span></div>').join('')
+        : '<div style="font-size:11.5px;color:var(--txt3);padding:8px 0">空</div>') + '</div>';
+    html += '<div class="quad">' +
+      box('q1', '① 重要且紧急', '马上做', q1) +
+      box('q2', '② 重要不紧急', '计划做', q2) +
+      box('q3', '③ 紧急不重要', '委托/快办', q3) +
+      box('q4', '④ 不重要不紧急', '可以砍', q4) +
+    '</div>';
+  }
+
+  return html + '</div>';
+}
+
+/* ============================================================
+   8. 视图：专注
+============================================================ */
+const Focus = { total: 25 * 60, left: 25 * 60, running: false, timer: null, taskId: '' };
+
+/* 时长档位：15/25/50 + 上次自定义值 */
+function focusPresetsHTML() {
+  const custom = DB.settings.pomoCustom || 0;
+  const list = [15, 25, 50];
+  if (custom && list.indexOf(custom) === -1) list.push(custom);
+  const cur = Math.round(Focus.total / 60);
+  const inList = list.indexOf(cur) > -1;
+  let out = list.map(n =>
+    '<button class="' + (cur === n ? 'on' : '') + '" data-act="preset" data-n="' + n + '">' + n + ' 分钟</button>'
+  ).join('');
+  out += '<button class="custom' + (inList ? '' : ' on') + '" data-act="presetCustom">' +
+    (inList ? '＋ 自定义' : cur + ' 分钟') + '</button>';
+  return out;
+}
+
+function setFocusMinutes(n, remember) {
+  n = Math.min(180, Math.max(1, Math.round(n || 0)));
+  Focus.total = n * 60;
+  Focus.left = n * 60;
+  clearInterval(Focus.timer); Focus.timer = null; Focus.running = false;
+  if (remember) DB.settings.pomoCustom = n;
+  save(); render();
+}
+
+/* 切换固定档：就地更新 DOM，不整页重绘 —— 移动端点按更跟手 */
+function applyFocusPreset(n) {
+  n = Math.min(180, Math.max(1, Math.round(n || 0)));
+  Focus.total = n * 60;
+  Focus.left = n * 60;
+  clearInterval(Focus.timer); Focus.timer = null; Focus.running = false;
+
+  const t = $('#fTime');
+  if (t) {
+    if (t.firstChild) t.firstChild.nodeValue = fmtMMSS(Focus.left);
+    if (Focus.total >= 3600) { t.style.fontSize = '34px'; t.style.letterSpacing = '-1px'; }
+    else { t.style.fontSize = ''; t.style.letterSpacing = ''; }
+  }
+  const lb = $('#fLabel');
+  if (lb) lb.textContent = '准备开始';
+  const ring = $('#fRing');
+  if (ring) ring.setAttribute('stroke-dashoffset', String(653.4 * (Focus.left / Focus.total)));
+  const sb = $('#fStart');
+  if (sb) sb.textContent = '开始专注';
+  const box = $('#pCustom');
+  if (box) box.classList.remove('on');
+  $$('.presets button').forEach(b => {
+    const v = b.dataset.n ? +b.dataset.n : null;
+    b.classList.toggle('on', v === n);
+  });
+  save();
+}
+
+function renderFocus() {
+  const d0 = today();
+  const todayMin = DB.focus.filter(f => f.date === d0).reduce((s, f) => s + f.minutes, 0);
+  const sessions = DB.focus.filter(f => f.date === d0).length;
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(d0, -i);
+    week.push({ d: d, m: DB.focus.filter(f => f.date === d).reduce((s, f) => s + f.minutes, 0) });
+  }
+  const maxW = Math.max.apply(null, week.map(w => w.m).concat([60]));
+  const tasks = DB.tasks.filter(t => t.date === d0 && t.st !== 'done');
+
+  let html = '<div class="focus-wrap">';
+  html += '<div class="card focus-main">' +
+    '<div class="fring">' +
+      '<svg width="240" height="240" id="fSvg">' +
+        '<circle cx="120" cy="120" r="104" fill="none" stroke="var(--line2)" stroke-width="10"/>' +
+        '<circle id="fRing" cx="120" cy="120" r="104" fill="none" stroke="url(#fg2)" stroke-width="10" ' +
+          'stroke-linecap="round" stroke-dasharray="653.4" stroke-dashoffset="' + (653.4 * (Focus.left / Focus.total)) + '"/>' +
+        '<defs><linearGradient id="fg2" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent2)"/></linearGradient></defs>' +
+      '</svg>' +
+      '<div class="time" id="fTime"' + (Focus.total >= 3600 ? ' style="font-size:34px;letter-spacing:-1px"' : '') + '>' + fmtMMSS(Focus.left) + '<small id="fLabel">准备开始</small></div>' +
+    '</div>' +
+    '<div class="presets" id="presets">' + focusPresetsHTML() + '</div>' +
+    '<div class="p-custom" id="pCustom">' +
+      '<input type="number" id="pCustomInput" min="1" max="180" step="1" value="' + (DB.settings.pomoCustom || 45) + '" inputmode="numeric">' +
+      '<span>分钟</span>' +
+      '<button class="btn primary sm" id="pCustomOk">开始</button>' +
+    '</div>' +
+    '<div class="fctrl">' +
+      '<button class="btn primary" id="fStart" data-act="fStart">' + (Focus.running ? '暂停' : '开始专注') + '</button>' +
+      '<button class="btn" data-act="fReset">重置</button>' +
+    '</div>' +
+    '<div class="noise">' +
+      '<span style="font-size:11.5px;color:var(--txt3);align-self:center;margin-right:2px">环境音</span>' +
+      [['white','白噪音'],['brown','棕噪音'],['rain','雨声'],['off','关闭']].map(([k, n]) =>
+        '<button data-act="noise" data-k="' + k + '" class="' + (Noise.kind === k ? 'on' : '') + '">' + n + '</button>').join('') +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="grid">';
+  html += '<div class="card"><div class="card-h"><h3>今日专注</h3><span class="sub">目标 ' + DB.settings.goal + ' 个番茄</span></div>' +
+    '<div style="display:flex;gap:22px;align-items:baseline">' +
+      '<div><div style="font-size:30px;font-weight:680;letter-spacing:-1px">' + todayMin + '<span style="font-size:12px;color:var(--txt3);font-weight:400"> 分钟</span></div>' +
+      '<div style="font-size:11.5px;color:var(--txt3)">完成 ' + sessions + ' 个番茄</div></div>' +
+      '<div style="flex:1"><div class="bar-track" style="height:8px"><div class="bar-fill" style="width:' +
+        Math.min(100, sessions / (DB.settings.goal || 6) * 100) + '%"></div></div>' +
+        '<div style="font-size:10.5px;color:var(--txt3);margin-top:5px">' + Math.round(sessions / (DB.settings.goal || 6) * 100) + '% 达成</div></div>' +
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>近 7 天</h3></div><div class="bars">' +
+    week.map(w => '<div class="bar-row"><span>' + (w.d.slice(5)) + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (w.m / maxW * 100) + '%"></div></div>' +
+      '<span class="n">' + w.m + '</span></div>').join('') +
+  '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>选个任务专注</h3></div>' +
+    (tasks.length ? '<div class="frow"><select id="fTask">' +
+      '<option value="">不绑定任务</option>' +
+      tasks.map(t => '<option value="' + t.id + '"' + (Focus.taskId === t.id ? ' selected' : '') + '>' + esc(t.title) + '</option>').join('') +
+      '</select></div>' : '<div class="empty">今天没有未完成任务</div>') +
+  '</div>';
+
+  html += '</div></div>';
+  return html;
+}
+
+function fmtMMSS(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return h + ':' + pad(m) + ':' + pad(s);
+  return pad(m) + ':' + pad(s);
+}
+
+function focusTick() {
+  if (Focus.left <= 0) {
+    clearInterval(Focus.timer); Focus.timer = null; Focus.running = false;
+    const mins = Math.round(Focus.total / 60);
+    DB.focus.push({ id: uid(), date: today(), minutes: mins, taskId: Focus.taskId, at: Date.now() });
+    save();
+    toast('专注完成 +' + mins + ' 分钟 🍅', 'ok');
+    if (window.Notification && Notification.permission === 'granted') {
+      new Notification('专注完成', { body: '休息一下，喝口水' });
+    }
+    render();
+    return;
+  }
+  Focus.left--;
+  const t = $('#fTime'), r = $('#fRing');
+  if (t) t.firstChild.nodeValue = fmtMMSS(Focus.left);
+  if (r) {
+    const c = 653.4;
+    r.setAttribute('stroke-dashoffset', String(c - c * (1 - Focus.left / Focus.total)));
+  }
+}
+
+/* ---------- 环境音 ---------- */
+const Noise = { ctx: null, node: null, gain: null, filter: null, kind: 'off' };
+
+function noiseStop() {
+  if (Noise.node) { try { Noise.node.stop(); } catch (e) {} Noise.node = null; }
+  Noise.kind = 'off';
+}
+function noisePlay(kind) {
+  noiseStop();
+  if (kind === 'off') { render(); return; }
+  if (!Noise.ctx) Noise.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = Noise.ctx;
+  if (ctx.state === 'suspended') ctx.resume();
+  const dur = 3;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < data.length; i++) {
+    const white = Math.random() * 2 - 1;
+    if (kind === 'white') data[i] = white * 0.35;
+    else { last = (last + 0.02 * white) / 1.02; data[i] = last * 3.2; }
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  const g = ctx.createGain(); g.gain.value = 0.22;
+  if (kind === 'rain') {
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.6;
+    src.connect(f); f.connect(g);
+  } else {
+    src.connect(g);
+  }
+  g.connect(ctx.destination);
+  src.start();
+  Noise.node = src; Noise.gain = g; Noise.kind = kind;
+  render();
+}
+
+/* ============================================================
+   9. 视图：习惯
+============================================================ */
+function renderHabits() {
+  const d0 = today();
+  let html = '<div class="grid">';
+  html += '<div class="calbar" style="margin-bottom:0">' +
+    '<div style="font-size:12.5px;color:var(--txt2)">小习惯 × 连续天数 = 看得见的改变</div>' +
+    '<button class="btn primary sm" data-act="habitAdd">＋ 添加习惯</button></div>';
+
+  if (!DB.habits.length) {
+    return html + '<div class="card"><div class="empty">还没有习惯<br>建议一次只加 1 个，坚持 21 天再加下一个</div></div></div>';
+  }
+
+  html += '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))">';
+  DB.habits.forEach(h => {
+    const recs = h.records || [];
+    const on = recs.indexOf(d0) > -1;
+    const st = habitStreak(h);
+    const last30 = recs.filter(d => d >= addDays(d0, -29) && d <= d0).length;
+    html += '<div class="card">' +
+      '<div class="card-h"><h3><span>' + (h.icon || '●') + '</span> ' + esc(h.name) + '</h3>' +
+        '<div style="display:flex;gap:4px">' +
+          '<button class="icon-btn" data-act="habitEdit" data-hid="' + h.id + '" style="width:28px;height:28px">' + ic('edit', 13) + '</button>' +
+        '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">' +
+        '<div><div style="font-size:26px;font-weight:700;letter-spacing:-.5px">' + st + '<span style="font-size:11px;color:var(--txt3);font-weight:400"> 天</span></div>' +
+        '<div style="font-size:11px;color:var(--txt3)">当前连续</div></div>' +
+        '<div><div style="font-size:26px;font-weight:700;letter-spacing:-.5px">' + last30 + '<span style="font-size:11px;color:var(--txt3);font-weight:400"> 次</span></div>' +
+        '<div style="font-size:11px;color:var(--txt3)">近 30 天</div></div>' +
+        '<div style="margin-left:auto"><button class="btn ' + (on ? '' : 'primary') + ' sm" data-habit="' + h.id + '">' +
+          (on ? '已打卡 ✓' : '打卡') + '</button></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px">';
+    for (let i = 27; i >= 0; i--) {
+      const d = addDays(d0, -i);
+      const hit = recs.indexOf(d) > -1;
+      html += '<div title="' + d + '" style="aspect-ratio:1;border-radius:4px;background:' +
+        (hit ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : 'var(--line2)') + '"></div>';
+    }
+    html += '</div></div>';
+  });
+  html += '</div></div>';
+  return html;
+}
+
+/* ============================================================
+   10. 视图：回顾
+============================================================ */
+function renderReview() {
+  const d0 = today();
+  const mStart = d0.slice(0, 8) + '01';
+  const monthTasks = DB.tasks.filter(t => t.date >= mStart && t.date <= d0);
+  const monthDone = monthTasks.filter(isDone);
+  const focusMin = DB.focus.filter(f => f.date >= mStart && f.date <= d0).reduce((s, f) => s + f.minutes, 0);
+  const rate = monthTasks.length ? Math.round(monthDone.length / monthTasks.length * 100) : 0;
+
+  // 分类
+  const catMap = {};
+  monthTasks.forEach(t => { const k = t.cat || '未分类'; catMap[k] = (catMap[k] || 0) + 1; });
+  const catArr = Object.keys(catMap).map(k => ({ k: k, n: catMap[k] })).sort((a, b) => b.n - a.n).slice(0, 6);
+  const catMax = Math.max.apply(null, catArr.map(c => c.n).concat([1]));
+
+  let html = '<div class="grid">';
+
+  // 你的这周
+  const r = weeklyReview();
+  const dcls = r.delta > 0 ? 'up' : r.delta < 0 ? 'down' : 'flat';
+  const dtxt = r.delta > 0 ? '↑ ' + r.delta + ' 项' : r.delta < 0 ? '↓ ' + (-r.delta) + ' 项' : '持平';
+  html += '<div class="wk">' +
+    '<div class="wk-h"><div><h2>你的这周</h2>' +
+      '<div class="sub">' + r.ws.slice(5) + ' → ' + d0.slice(5) + ' · 第 ' + (Math.floor(diffDays(d0, DB.meta.created || d0) / 7) + 1) + ' 周</div></div>' +
+      '<button class="btn ai sm" data-act="shareCard">生成战绩卡</button></div>' +
+    '<div class="wk-nums">' +
+      '<div class="wk-num"><b>' + r.doneThis + '</b><span>完成 / 计划 ' + r.planned + ' 项</span>' +
+        '<em class="wk-delta ' + dcls + '">' + dtxt + '</em></div>' +
+      '<div class="wk-num"><b>' + (Math.round(r.focusThis / 6) / 10) + '</b><span>专注小时</span></div>' +
+      '<div class="wk-num"><b>' + r.streak + '</b><span>连续记录天</span></div>' +
+    '</div>' +
+    '<div class="wk-verdict">' + weekVerdict(r) +
+      (r.bestDay ? '　这周最猛的是 <b>' + fmtDate(r.bestDay) + '</b>，一口气做了 ' + r.bestN + ' 项。' : '') +
+      (r.topCat ? '　精力主要投在 <b>' + esc(r.topCat) + '</b>（' + r.topN + ' 项）。' : '') +
+    '</div></div>';
+
+  // 成就墙
+  const unlocked = DB.achievements.unlocked || {};
+  const st2 = computeStats();
+  const visible = BADGES.filter(b => !b.mode || !DB.settings.mode || b.mode === DB.settings.mode);
+  const gotN = visible.filter(b => unlocked[b.id]).length;
+  html += '<div class="card"><div class="card-h"><h3>成就墙 <span class="sub">' + gotN + ' / ' + visible.length + '</span></h3>' +
+    '<span class="sub">' + (gotN === visible.length ? '全部解锁 🎉' : '继续做任务自动解锁') + '</span></div>' +
+    '<div class="badges">' + visible.map(b => {
+      const on = !!unlocked[b.id];
+      const pr = (!on && b.prog) ? b.prog(st2) : null;
+      return '<div class="badge' + (on ? ' on' : ' locked') + '" title="' + esc(b.d) + '">' +
+        '<div class="bi">' + b.i + '</div>' +
+        '<div class="bn">' + esc(b.n) + '</div>' +
+        '<div class="bd">' + esc(b.d) + '</div>' +
+        (on ? '<div class="bdate">' + (unlocked[b.id] || '').slice(5) + ' 解锁</div>'
+            : pr ? '<div class="bp">' + pr[0] + ' / ' + pr[1] + '</div>' : '') +
+      '</div>';
+    }).join('') + '</div></div>';
+
+  html += '<div class="stats">' +
+    '<div class="stat"><div class="k">本月日程</div><div class="v">' + monthTasks.length + '<span>项</span></div></div>' +
+    '<div class="stat"><div class="k">本月完成</div><div class="v">' + monthDone.length + '<span>项</span></div></div>' +
+    '<div class="stat"><div class="k">本月专注</div><div class="v">' + (Math.round(focusMin / 6) / 10) + '<span>小时</span></div></div>' +
+    '<div class="stat"><div class="k">连续记录</div><div class="v">' + recordStreak() + '<span>天</span></div></div>' +
+  '</div>';
+
+  html += '<div class="split2">';
+
+  html += '<div class="card"><div class="card-h"><h3>完成率</h3><span class="sub">本月</span></div>' +
+    '<div style="display:flex;align-items:center;gap:18px">' +
+      '<div class="ring" style="width:88px;height:88px">' + ringSVG(rate, 88) +
+        '<div class="val" style="font-size:19px">' + rate + '%</div></div>' +
+      '<div style="font-size:12px;color:var(--txt2);line-height:1.9">' +
+        '计划 <b>' + monthTasks.length + '</b> 项<br>完成 <b>' + monthDone.length + '</b> 项<br>' +
+        '未完成 <b>' + (monthTasks.length - monthDone.length) + '</b> 项</div>' +
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>分类分布</h3><span class="sub">按本月日程数</span></div>' +
+    (catArr.length ? '<div class="bars">' + catArr.map(c =>
+      '<div class="bar-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.k) + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (c.n / catMax * 100) + '%"></div></div>' +
+      '<span class="n">' + c.n + '</span></div>').join('') + '</div>'
+      : '<div class="empty">还没有数据</div>') +
+  '</div>';
+
+  html += '</div>';
+
+  // 热力图
+  html += '<div class="card"><div class="card-h"><h3>近 30 天完成热力</h3><span class="sub">越深完成越多</span></div>' +
+    '<div class="heat">';
+  for (let i = 29; i >= 0; i--) {
+    const d = addDays(d0, -i);
+    const n = DB.tasks.filter(t => t.date === d && isDone(t)).length;
+    const lv = n === 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : 3;
+    const bg = ['var(--line2)', 'rgba(91,108,255,.25)', 'rgba(91,108,255,.55)', 'linear-gradient(135deg,var(--accent),var(--accent2))'][lv];
+    html += '<div class="hcell" title="' + d + '：' + n + ' 项" style="background:' + bg + '"></div>';
+  }
+  html += '</div></div>';
+
+  // 报告生成
+  html += '<div class="card"><div class="card-h"><h3>一键生成总结</h3><span class="sub">直接粘到群里 / 周报系统</span></div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+      '<button class="btn ai sm" data-act="report" data-k="day">生成今日小结</button>' +
+      '<button class="btn ai sm" data-act="report" data-k="week">生成本周小结</button>' +
+      '<button class="btn sm" data-act="copyReport">复制</button>' +
+    '</div>' +
+    '<textarea class="report" id="reportBox" placeholder="点上面的按钮生成…"></textarea>' +
+  '</div>';
+
+  // 分享卡片
+  html += '<div class="card"><div class="card-h"><h3>战绩卡</h3><span class="sub">1080×1350 图片，可发群 / 朋友圈</span></div>' +
+    '<div style="font-size:12px;color:var(--txt2);line-height:1.7;margin-bottom:12px">' +
+      '把本周完成数、专注时长、连续天数、解锁成就做成一张图，保存到本地。' +
+      '复盘、打卡、给别人看进度都合适。</div>' +
+    '<button class="btn primary" data-act="shareCard">生成战绩卡</button>' +
+  '</div>';
+
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   11. 视图：设置
+============================================================ */
+function renderSettings() {
+  const s = DB.settings;
+  let html = '<div class="grid" style="max-width:640px">';
+  html += '<div class="card"><div class="card-h"><h3>个人信息</h3></div>' +
+    '<div class="form">' +
+      '<div class="frow"><label>称呼</label><input id="sName" value="' + esc(s.name) + '"></div>' +
+      '<div class="f3">' +
+        '<div class="frow"><label>工作时段起</label><input type="time" id="sWS" value="' + s.workStart + '"></div>' +
+        '<div class="frow"><label>工作时段止</label><input type="time" id="sWE" value="' + s.workEnd + '"></div>' +
+        '<div class="frow"><label>每日番茄目标</label><input type="number" id="sGoal" value="' + s.goal + '" min="1" max="20"></div>' +
+      '</div>' +
+      '<div class="frow"><label>主题</label><select id="sTheme">' +
+        '<option value="light"' + (s.theme === 'light' ? ' selected' : '') + '>浅色</option>' +
+        '<option value="dark"' + (s.theme === 'dark' ? ' selected' : '') + '>深色</option>' +
+      '</select></div>' +
+      '<button class="btn primary" data-act="saveSettings">保存设置</button>' +
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>使用场景</h3><span class="sub">决定导航与指标口径</span></div>' +
+    '<div class="ob-cards" style="gap:10px">' +
+      '<button class="ob-card' + (DB.settings.mode === 'student' ? ' on' : '') + '" data-act="setMode" data-m="student" style="padding:13px">' +
+        '<div class="em" style="font-size:20px">🎓</div><div class="nm" style="font-size:13px;margin:6px 0 2px">学生</div>' +
+        '<div class="ds">课表 · 作业 DDL · 考试倒计时</div></button>' +
+      '<button class="ob-card' + (DB.settings.mode === 'work' ? ' on' : '') + '" data-act="setMode" data-m="work" style="padding:13px">' +
+        '<div class="em" style="font-size:20px">💼</div><div class="nm" style="font-size:13px;margin:6px 0 2px">上班族</div>' +
+        '<div class="ds">会议 · 项目看板 · 周报</div></button>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+      '<button class="btn" data-act="tpl">📦 模板库</button>' +
+      '<button class="btn" data-act="obOpen">🔄 重看新手引导</button>' +
+      '<button class="btn" data-act="cdAdd">⏳ 加倒计时</button>' +
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>✨ AI 增强解析</h3>' +
+    '<span class="sub">' + (aiReady() ? '已启用' : '未启用，走本地规则') + '</span></div>' +
+    '<div style="font-size:12px;color:var(--txt2);line-height:1.8;margin-bottom:12px">' +
+      '接你自己的大模型接口（OpenAI 兼容格式），用来理解更口语的表达、把会议纪要拆成任务清单。' +
+      'Key 只存在这台设备，请求直连你填的地址，不经过任何中转。</div>' +
+    '<div class="form">' +
+      '<div class="frow"><label>启用</label><select id="sAiOn">' +
+        '<option value="0"' + (!s.ai.on ? ' selected' : '') + '>关闭（仅本地规则）</option>' +
+        '<option value="1"' + (s.ai.on ? ' selected' : '') + '>开启</option>' +
+      '</select></div>' +
+      '<div class="frow"><label>接口地址 Base URL</label><input id="sAiBase" value="' + esc(s.ai.base) + '" placeholder="https://api.deepseek.com/v1"></div>' +
+      '<div class="f2">' +
+        '<div class="frow"><label>模型名</label><input id="sAiModel" value="' + esc(s.ai.model) + '" placeholder="deepseek-chat"></div>' +
+        '<div class="frow"><label>API Key</label><input id="sAiKey" type="password" value="' + esc(s.ai.key) + '" placeholder="sk-..."></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+        '<button class="btn" data-act="aiTest">测试连接</button>' +
+        '<span id="aiStatus" style="font-size:11.5px;color:var(--txt3)"></span>' +
+      '</div>' +
+      '<button class="btn primary" data-act="saveSettings">保存设置</button>' +
+      '<div style="font-size:11px;color:var(--txt3);line-height:1.7">' +
+        '提示：浏览器直连需要服务商支持 CORS。DeepSeek、硅基流动、月之暗面等一般可用；OpenAI 官方接口不支持浏览器直连。' +
+        '未配置时所有功能照常，只是不会用大模型。</div>' +
+    '</div></div>';
+
+  html += '<div class="card"><div class="card-h"><h3>数据与备份</h3></div>' +
+    '<div style="font-size:12px;color:var(--txt2);line-height:1.8;margin-bottom:12px">' +
+      '所有数据只存在这台设备的浏览器里，不上传服务器。换设备或清缓存前，请先导出备份文件。</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn" data-act="export">导出 JSON</button>' +
+      '<button class="btn" data-act="import">导入 JSON</button>' +
+      '<button class="btn" data-act="demo">载入示例数据</button>' +
+      '<button class="btn danger" data-act="clear">清空全部</button>' +
+    '</div>' +
+    '<input type="file" id="fileInput" accept=".json" style="display:none">' +
+  '</div>';
+
+  html += '<div class="card"><div class="card-h"><h3>快捷键</h3></div>' +
+    '<div style="font-size:12.5px;color:var(--txt2);line-height:2.1">' +
+      '<div><code>Ctrl/⌘ + K</code> 打开命令面板</div>' +
+      '<div><code>N</code> 新建任务　<code>/</code> 聚焦搜索　<code>Esc</code> 关闭弹窗</div>' +
+      '<div><code>G</code> 然后 <code>T/C/K/F/H/R</code> 快速跳转视图</div>' +
+    '</div></div>';
+
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   12. 渲染主控
+============================================================ */
+const VIEW_META = {
+  today: { t: '今日', s: '先做最重要的那一件', icon: 'today' },
+  calendar: { t: '日历', s: '月历与课表，一屏看完', icon: 'cal' },
+  tasks: { t: '任务', s: '列表 / 看板 / 四象限', icon: 'tasks' },  focus: { t: '专注', s: '一次只做一件事', icon: 'focus' },
+  habits: { t: '习惯', s: '小习惯 × 连续天数', icon: 'habit' },
+  review: { t: '回顾', s: '看看这段时间你走了多远', icon: 'review' },
+  settings: { t: '设置', s: '偏好与数据', icon: 'set' }
+};
+
+function navLabel(k) {
+  if (k === 'calendar') return curMode().calLabel;
+  return VIEW_META[k].t;
+}
+
+function renderNav() {
+  $('#nav').innerHTML = Object.keys(VIEW_META).map(k =>
+    '<button data-act="go" data-view="' + k + '" class="' + (state.view === k ? 'on' : '') + '">' +
+      ic(VIEW_META[k].icon, 17) + '<span>' + navLabel(k) + '</span></button>').join('');
+  const mp = $('#modePill');
+  if (mp) {
+    mp.innerHTML = curMode().icon + ' ' + curMode().label + '模式';
+    mp.title = '点击切换身份';
+  }
+}
+
+function render() {
+  renderNav();
+  const meta = VIEW_META[state.view];
+  $('#vTitle').textContent = state.view === 'calendar' ? curMode().calLabel : meta.t;
+  $('#vSub').textContent = state.view === 'calendar'
+    ? (DB.settings.mode === 'student' ? '周课表与月历，一屏看完' : '月历与日程，一屏看完')
+    : meta.s;
+  const mini = $('#miniStreak');
+  if (mini) mini.textContent = recordStreak();
+
+  let html = '';
+  if (state.view === 'today') html = renderToday();
+  else if (state.view === 'calendar') html = renderCalendar();
+  else if (state.view === 'tasks') html = renderTasks();
+  else if (state.view === 'focus') html = renderFocus();
+  else if (state.view === 'habits') html = renderHabits();
+  else if (state.view === 'review') html = renderReview();
+  else html = renderSettings();
+
+  $('#view').innerHTML = html;
+
+  if (state.view === 'today') bindQuickAdd();
+  if (state.view === 'focus') {
+    const sel = $('#fTask');
+    if (sel) sel.onchange = () => { Focus.taskId = sel.value; };
+    // 自定义时长
+    const okBtn = $('#pCustomOk');
+    const inp = $('#pCustomInput');
+    const applyCustom = () => {
+      const v = Math.round(+inp.value || 0);
+      if (!v || v < 1) { toast('请输入 1-180 之间的分钟数', 'err'); return; }
+      setFocusMinutes(v, true);
+      toast('已设为 ' + Math.min(180, v) + ' 分钟', 'ok');
+    };
+    if (okBtn) okBtn.onclick = applyCustom;
+    if (inp) {
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); applyCustom(); } };
+      inp.onblur = () => {
+        const v = Math.round(+inp.value || 0);
+        if (v > 180) inp.value = 180;
+      };
+    }
+  }
+  if (state.view === 'settings') {
+    const fi = $('#fileInput');
+    if (fi) fi.onchange = handleImport;
+  }
+  if (state.view === 'calendar') bindCalendarDnD();
+  if (state.view === 'tasks') bindBoardDnD();
+
+  // 成就检测放在渲染之后，避免阻塞首屏
+  setTimeout(checkAchievements, 0);
+}
+
+/* ============================================================
+   13. 事件绑定
+============================================================ */
+function bindQuickAdd() {
+  const input = $('#qAdd');
+  if (!input) return;
+  const prev = $('#qPrev');
+  const upd = () => {
+    const v = input.value.trim();
+    if (!v) { prev.innerHTML = ''; return; }
+    const p = parseQuick(v);
+    const chips = [];
+    chips.push('<span class="chip">📅 ' + (p.date === today() ? '今天' : fmtDate(p.date)) + '</span>');
+    if (p.time) chips.push('<span class="chip">🕐 ' + p.time + '</span>');
+    if (p.dur !== 30) chips.push('<span class="chip">⏱ ' + p.dur + ' 分钟</span>');
+    if (p.cat) chips.push('<span class="chip">#' + esc(p.cat) + '</span>');
+    if (p.project) chips.push('<span class="chip">@' + esc(p.project) + '</span>');
+    if (p.repeat !== 'none') chips.push('<span class="chip">↻ ' +
+      ({ daily: '每天', workday: '工作日', weekly: '每周', monthly: '每月' }[p.repeat]) + '</span>');
+    if (p.pri) chips.push('<span class="chip">' + (p.pri === 2 ? '!! 紧急' : '! 重要') + '</span>');
+    if (p.remind) chips.push('<span class="chip">🔔 提醒</span>');
+    chips.push('<span class="chip" style="background:var(--panel2);color:var(--txt2);border-color:var(--line)">' + esc(p.title) + '</span>');
+    prev.innerHTML = chips.join('');
+  };
+  input.oninput = upd;
+  input.onkeydown = e => { if (e.key === 'Enter') { addFromQuick(); } };
+  const btn = $('#qBtn');
+  if (btn) btn.onclick = addFromQuick;
+  function addFromQuick() {
+    const v = input.value.trim();
+    if (!v) return;
+    const p = parseQuick(v);
+    upsertTask(p);
+    input.value = ''; prev.innerHTML = '';
+    toast('已添加：' + p.title, 'ok');
+    render();
+  }
+
+  // AI 兜底解析：本地规则搞不定的口语交给模型
+  const aiBtn = $('#qAI');
+  if (aiBtn) aiBtn.onclick = async () => {
+    const v = input.value.trim();
+    if (!v) { toast('先输入点什么', 'err'); return; }
+    aiBtn.disabled = true;
+    const old = aiBtn.textContent;
+    aiBtn.textContent = '解析中…';
+    try {
+      const t = await aiParseOne(v);
+      upsertTask(t);
+      input.value = '';
+      toast('AI 解析：' + t.date.slice(5) + (t.time ? ' ' + t.time : '') + ' · ' + t.title, 'ok');
+      render();
+    } catch (e) {
+      toast('AI 解析失败：' + e.message, 'err');
+      aiBtn.disabled = false; aiBtn.textContent = old;
+    }
+  };
+}
+
+/* ---------- AI 批量：会议纪要 → 任务清单 ---------- */
+let pendingBatch = [];
+
+function aiBatchModal() {
+  if (!aiReady()) {
+    toast('先到设置里配置 AI 接口', 'err');
+    state.view = 'settings'; render(); return;
+  }
+  const body = '<div class="form">' +
+    '<div class="frow"><label>粘贴会议纪要 / 聊天记录 / 待办清单</label>' +
+      '<textarea id="aiSrc" style="min-height:150px" placeholder="周五前把 Q4 复盘 PPT 发给老王&#10;下周一 10 点和客户开需求会，1 小时&#10;这周把登录页改版排期定下来"></textarea></div>' +
+    '<div id="aiOut"></div>' +
+    '<div style="font-size:11px;color:var(--txt3);line-height:1.7">模型会把内容拆成一条条可执行任务，日期时间按今天（' + today() + '）推算，生成后可以逐条勾选再入库。</div>' +
+  '</div>';
+  modal('AI 批量生成任务', body, root => {
+    const go = root.querySelector('#aiGo');
+    go.onclick = async () => {
+      const src = root.querySelector('#aiSrc').value.trim();
+      if (!src) { toast('先粘点内容', 'err'); return; }
+      go.disabled = true; go.textContent = '解析中…';
+      try {
+        pendingBatch = await aiParseMany(src);
+        renderBatchPreview(root);
+        go.textContent = '重新解析'; go.disabled = false;
+      } catch (e) {
+        toast(e.message, 'err');
+        go.textContent = '生成任务'; go.disabled = false;
+      }
+    };
+  }, '<button class="btn" data-close>取消</button><button class="btn ai" id="aiGo">生成任务</button>');
+}
+
+function renderBatchPreview(root) {
+  const box = root.querySelector('#aiOut');
+  box.innerHTML = '<div class="sug"><div class="sh">' + ic('spark', 14) + ' 解析出 ' +
+      pendingBatch.length + ' 条，勾选后入库</div>' +
+    pendingBatch.map((t, i) =>
+      '<label class="sug-row" style="cursor:pointer">' +
+        '<input type="checkbox" data-bi="' + i + '" checked style="width:14px;height:14px;accent-color:var(--accent)">' +
+        '<span class="tm">' + t.date.slice(5) + (t.time ? ' ' + t.time : '') + '</span>' +
+        '<span class="nm">' + esc(t.title) + '</span>' +
+        '<span class="du">' + (t.cat || '') + (t.dur ? ' ' + t.dur + '分' : '') + '</span>' +
+      '</label>').join('') +
+    '</div><div style="margin-top:10px"><button class="btn primary sm" id="aiApply">添加所选</button></div>';
+
+  box.querySelector('#aiApply').onclick = () => {
+    const sel = Array.prototype.slice.call(box.querySelectorAll('[data-bi]'))
+      .filter(c => c.checked).map(c => +c.dataset.bi);
+    if (!sel.length) { toast('至少选一条', 'err'); return; }
+    sel.forEach(i => {
+      const t = Object.assign({}, pendingBatch[i]);
+      delete t.id;
+      upsertTask(t);
+    });
+    closeModal(); render();
+    toast('已添加 ' + sel.length + ' 条任务', 'ok');
+  };
+}
+
+/* ---------- 模板库 ---------- */
+function tplModal() {
+  const list = Object.keys(TEMPLATES);
+  const body = '<div style="font-size:12px;color:var(--txt2);line-height:1.7;margin-bottom:14px">' +
+    '一键铺好整套计划：任务、习惯、倒计时会一起建好，之后随时可改。适合「不想从零想」的时候。</div>' +
+    '<div class="tpl-grid">' + list.map(k => {
+      const t = TEMPLATES[k];
+      return '<div class="tpl" data-tpl="' + k + '">' +
+        '<div class="th"><span class="tn">' + esc(t.name) + '</span><span class="tb">' + t.badge + '</span></div>' +
+        '<div class="td">' + esc(t.desc) + '</div>' +
+        '<div class="tm2">' + t.tasks.length + ' 个任务' + (t.habits ? ' · ' + t.habits.length + ' 个习惯' : '') +
+        (t.countdowns ? ' · 含倒计时' : '') + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  modal('模板库', body, root => {
+    root.querySelectorAll('[data-tpl]').forEach(el => {
+      el.onclick = () => {
+        const id = el.dataset.tpl;
+        const t = TEMPLATES[id];
+        const n = applyTemplate(id);
+        closeModal(); render();
+        toast('已铺好「' + t.name + '」：' + n + ' 个任务', 'ok');
+      };
+    });
+  }, '<button class="btn" data-close>关闭</button>');
+}
+
+/* ---------- 倒计时 ---------- */
+function cdModal() {
+  const body = '<div class="form">' +
+    '<div class="frow"><label>名称</label><input id="cdT" placeholder="期末考试 / 项目上线 / 答辩"></div>' +
+    '<div class="f2">' +
+      '<div class="frow"><label>目标日期</label><input type="date" id="cdD" value="' + addDays(today(), 30) + '"></div>' +
+      '<div class="frow"><label>颜色</label><select id="cdC">' +
+        '<option value="#ef4444">红 · 紧张</option><option value="#f59e0b">橙 · 提醒</option>' +
+        '<option value="#5b6cff" selected>蓝 · 常规</option><option value="#8b5cf6">紫 · 长期</option>' +
+      '</select></div>' +
+    '</div></div>';
+  modal('添加倒计时', body, root => {
+    root.querySelector('#cdSave').onclick = () => {
+      const title = root.querySelector('#cdT').value.trim();
+      const date = root.querySelector('#cdD').value;
+      if (!title) { toast('填个名称', 'err'); return; }
+      if (!date) { toast('选个日期', 'err'); return; }
+      DB.countdowns.push({ id: uid(), title: title, date: date, color: root.querySelector('#cdC').value });
+      save(); closeModal(); render(); toast('已添加', 'ok');
+    };
+  }, '<button class="btn" data-close>取消</button><button class="btn primary" id="cdSave">保存</button>');
+}
+
+/* ---------- 分享卡片（传播钩子） ---------- */
+function shareCard() {
+  const d0 = today();
+  const ws = addDays(d0, -(parseYMD(d0).getDay() || 7) + 1);
+  const weekTasks = DB.tasks.filter(t => t.date >= ws && t.date <= d0);
+  const doneN = weekTasks.filter(isDone).length;
+  const focusMin = DB.focus.filter(f => f.date >= ws && f.date <= d0).reduce((s, f) => s + f.minutes, 0);
+  const streak = recordStreak();
+
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  if (!g) { toast('当前浏览器不支持生成图片', 'err'); return; }
+
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#5b6cff'); bg.addColorStop(1, '#8b5cf6');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  // 柔光
+  const rg = g.createRadialGradient(W * 0.8, H * 0.15, 0, W * 0.8, H * 0.15, 700);
+  rg.addColorStop(0, 'rgba(255,255,255,.28)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+
+  // 卡片
+  g.fillStyle = 'rgba(255,255,255,.96)';
+  const r = 44, x = 70, y = 210, w = W - 140, h = H - 420;
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+  g.closePath(); g.fill();
+
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  g.font = '600 34px -apple-system,"PingFang SC",sans-serif';
+  g.fillText('DayFlow · 日序', 70, 120);
+  g.fillStyle = 'rgba(255,255,255,.72)';
+  g.font = '400 24px -apple-system,"PingFang SC",sans-serif';
+  g.fillText('本周 · ' + ws.slice(5) + ' → ' + d0.slice(5), 70, 162);
+
+  g.fillStyle = '#131826';
+  g.font = '700 52px -apple-system,"PingFang SC",sans-serif';
+  g.fillText('这一周，我做到了', x + 60, y + 110);
+
+  const rw = weeklyReview();
+  const items = [
+    ['完成任务', doneN + ' 项', (rw.delta > 0 ? '↑ 比上周多 ' + rw.delta + ' 项' : rw.delta < 0 ? '↓ 比上周少 ' + (-rw.delta) + ' 项' : '与上周持平')],
+    ['专注时长', Math.round(focusMin / 60 * 10) / 10 + ' 小时', ''],
+    ['连续记录', streak + ' 天', ''],
+    ['解锁成就', rw.badges + ' 枚', '']
+  ];
+  items.forEach((it, i) => {
+    const cx = x + 60, cy = y + 200 + i * 132;
+    g.fillStyle = '#f5f7fb';
+    g.fillRect(cx, cy - 46, w - 120, 104);
+    g.fillStyle = '#9aa3b8';
+    g.font = '500 26px -apple-system,"PingFang SC",sans-serif';
+    g.fillText(it[0], cx + 28, cy - 6);
+    if (it[2]) {
+      g.textAlign = 'right';
+      g.fillStyle = it[2].charAt(0) === '↑' ? '#10b981' : it[2].charAt(0) === '↓' ? '#ef4444' : '#9aa3b8';
+      g.font = '600 22px -apple-system,"PingFang SC",sans-serif';
+      g.fillText(it[2], cx + (w - 120) - 28, cy + 44);
+      g.textAlign = 'left';
+    }
+    g.fillStyle = '#5b6cff';
+    g.font = '700 48px -apple-system,"PingFang SC",sans-serif';
+    g.fillText(it[1], cx + 28, cy + 46);
+  });
+
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  g.font = '500 26px -apple-system,"PingFang SC",sans-serif';
+  g.fillText('一次只做一件事 · ' + DB.settings.name, 70, H - 90);
+
+  try {
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = 'dayflow-week-' + d0 + '.png';
+    a.click();
+    toast('卡片已生成，检查下载文件夹', 'ok');
+  } catch (e) {
+    toast('生成失败：' + e.message, 'err');
+  }
+}
+
+function bindCalendarDnD() {
+  let dragId = null;
+  $$('.ev[draggable="true"]').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      dragId = el.dataset.id;
+      e.dataTransfer.setData('text/plain', dragId);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+  });
+  $$('.titem[draggable="true"]').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      dragId = el.dataset.id;
+      e.dataTransfer.setData('text/plain', dragId);
+    });
+  });
+  $$('[data-drop]').forEach(cell => {
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('over'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('over'));
+    cell.addEventListener('drop', e => {
+      e.preventDefault(); cell.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain') || dragId;
+      const t = DB.tasks.find(x => x.id === id);
+      if (!t) return;
+      const nd = cell.dataset.drop;
+      if (t.date === nd) return;
+      t.date = nd;
+      save(); toast('已改到 ' + fmtDate(nd), 'ok'); render();
+    });
+  });
+}
+
+function bindBoardDnD() {
+  let dragId = null;
+  $$('.kcard[draggable="true"]').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      dragId = el.dataset.id;
+      e.dataTransfer.setData('text/plain', dragId);
+      el.style.opacity = '.4';
+    });
+    el.addEventListener('dragend', () => { el.style.opacity = ''; });
+  });
+  $$('[data-dropst]').forEach(col => {
+    col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('over'));
+    col.addEventListener('drop', e => {
+      e.preventDefault(); col.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain') || dragId;
+      const t = DB.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.st = col.dataset.dropst;
+      if (t.st === 'done') t.doneAt = Date.now();
+      save(); render();
+    });
+  });
+}
+
+/* ---------- 全局点击委托 ---------- */
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+
+    if (a === 'go') { state.view = act.dataset.view; render(); return; }
+    if (a === 'toggle') {
+      const item = act.closest('.titem') || act.closest('[data-id]');
+      if (item) toggleTask(item.dataset.id);
+      return;
+    }
+    if (a === 'edit') {
+      const item = act.closest('.titem');
+      if (item) taskModal(item.dataset.id);
+      return;
+    }
+    if (a === 'del') {
+      const item = act.closest('.titem');
+      if (item && confirm('删除这条任务？')) delTask(item.dataset.id);
+      return;
+    }
+    if (a === 'open') {
+      const item = act.closest('[data-id]');
+      if (item) taskModal(item.dataset.id);
+      return;
+    }
+    if (a === 'newTask') { taskModal(null, state.view === 'calendar' ? state.cal.sel : today()); return; }
+    if (a === 'goAi') { state.view = 'settings'; render(); setTimeout(() => { const el = $('#sAiOn'); if (el) el.focus(); }, 80); return; }
+    if (a === 'aiBatch') { aiBatchModal(); return; }
+    if (a === 'aiTest') { aiTest(); return; }
+    if (a === 'tpl') { tplModal(); return; }
+    if (a === 'cdAdd') { cdModal(); return; }
+    if (a === 'cdDel') {
+      const id = act.dataset.cid;
+      const idx = DB.countdowns.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const removed = DB.countdowns[idx];
+      DB.countdowns.splice(idx, 1);
+      save(); render();
+      toast('已删除倒计时：' + removed.title, '', {
+        label: '撤销',
+        fn: () => { DB.countdowns.splice(idx, 0, removed); save(); render(); }
+      });
+      return;
+    }
+    if (a === 'fabAdd') { taskModal(null, today()); return; }
+    if (a === 'shareCard') { shareCard(); return; }
+    if (a === 'obOpen') { obOpen(); return; }
+    if (a === 'setMode') {
+      const m = act.dataset.m;
+      DB.settings.mode = m;
+      state.cal.sub = MODES[m].calDefault;
+      save(); render();
+      toast('已切换到' + MODES[m].label + '模式', 'ok');
+      return;
+    }
+    if (a === 'modeSwitch') {
+      const next = DB.settings.mode === 'student' ? 'work' : 'student';
+      DB.settings.mode = next;
+      state.cal.sub = MODES[next].calDefault;
+      save(); render();
+      toast('已切换到' + MODES[next].label + '模式', 'ok');
+      return;
+    }
+    if (a === 'addToday') { taskModal(null, today()); return; }
+    if (a === 'addOn') { taskModal(null, act.dataset.date); return; }
+    if (a === 'autoPlan') { doAutoPlan(); return; }
+    if (a === 'habitManage' || a === 'habitAdd') { habitModal(); return; }
+    if (a === 'habitEdit') { habitModal(act.dataset.hid); return; }
+    if (a === 'courseAdd') { courseModal(); return; }
+    if (a === 'courseImport') { courseImportModal(); return; }
+    if (a === 'courseEdit') { courseModal(act.dataset.cid); return; }
+    if (a === 'calPrev') { state.cal.m--; if (state.cal.m < 0) { state.cal.m = 11; state.cal.y--; } render(); return; }
+    if (a === 'calNext') { state.cal.m++; if (state.cal.m > 11) { state.cal.m = 0; state.cal.y++; } render(); return; }
+    if (a === 'calToday') { state.cal.y = new Date().getFullYear(); state.cal.m = new Date().getMonth(); state.cal.sel = today(); render(); return; }
+    if (a === 'calSub') { state.cal.sub = act.dataset.sub; render(); return; }
+    if (a === 'calSel') { state.cal.sel = act.dataset.date; render(); return; }
+    if (a === 'taskView') { state.taskView = act.dataset.v; render(); return; }
+    if (a === 'filter') { state.filter = act.dataset.f; render(); return; }
+    if (a === 'preset') {
+      applyFocusPreset(+act.dataset.n);
+      return;
+    }
+    if (a === 'presetCustom') {
+      const box = $('#pCustom');
+      const inp = $('#pCustomInput');
+      if (box) {
+        box.classList.add('on');
+        if (inp) { inp.value = DB.settings.pomoCustom || Math.round(Focus.total / 60) || 45; inp.focus(); inp.select(); }
+      }
+      return;
+    }
+    if (a === 'fStart') {
+      if (Focus.running) {
+        clearInterval(Focus.timer); Focus.timer = null; Focus.running = false;
+      } else {
+        Focus.running = true;
+        Focus.timer = setInterval(focusTick, 1000);
+        requestNotify();
+      }
+      render(); return;
+    }
+    if (a === 'fReset') {
+      clearInterval(Focus.timer); Focus.timer = null; Focus.running = false;
+      Focus.left = Focus.total; render(); return;
+    }
+    if (a === 'noise') { noisePlay(act.dataset.k); return; }
+    if (a === 'report') {
+      const box = $('#reportBox');
+      if (box) box.value = buildReport(act.dataset.k);
+      bumpStat('reports'); save();
+      setTimeout(checkAchievements, 0);
+      return;
+    }
+    if (a === 'copyReport') {
+      const box = $('#reportBox');
+      if (!box || !box.value) { toast('先生成内容', 'err'); return; }
+      box.select(); document.execCommand('copy');
+      toast('已复制到剪贴板', 'ok'); return;
+    }
+    if (a === 'saveSettings') { saveSettings(); return; }
+    if (a === 'export') { doExport(); return; }
+    if (a === 'import') { $('#fileInput').click(); return; }
+    if (a === 'demo') { if (confirm('载入示例数据会覆盖现有任务，继续？')) { loadDemo(); } return; }
+    if (a === 'clear') {
+      if (confirm('确定清空全部数据？此操作不可恢复。')) {
+        localStorage.removeItem(KEY); DB = load(); render(); toast('已清空', 'ok');
+      }
+      return;
+    }
+  }
+
+  // 习惯打卡
+  const hb = e.target.closest('[data-habit]');
+  if (hb) { toggleHabit(hb.dataset.habit); return; }
+
+  // 心情
+  const md = e.target.closest('[data-mood]');
+  if (md) {
+    const d0 = today();
+    const m = DB.moods[d0] || {};
+    m.mood = +md.dataset.mood;
+    DB.moods[d0] = m; save(); render(); return;
+  }
+
+  if (e.target.id === 'btnTheme' || e.target.closest('#btnTheme')) { toggleTheme(); return; }
+  if (e.target.id === 'btnQuick' || e.target.closest('#btnQuick')) { taskModal(null, today()); return; }
+  if (e.target.id === 'btnPalette' || e.target.closest('#btnPalette')) { openPalette(); return; }
+});
+
+// 心情文本保存（失焦）
+document.addEventListener('input', e => {
+  if (e.target.id === 'moodNote') {
+    const d0 = today();
+    const m = DB.moods[d0] || {};
+    m.text = e.target.value;
+    DB.moods[d0] = m;
+    save();
+  }
+});
+
+function toggleHabit(id) {
+  const h = DB.habits.find(x => x.id === id);
+  if (!h) return;
+  h.records = h.records || [];
+  const d0 = today();
+  const i = h.records.indexOf(d0);
+  if (i > -1) h.records.splice(i, 1);
+  else h.records.push(d0);
+  save(); render();
+  if (i === -1) toast('打卡成功 ✓', 'ok');
+}
+
+function doAutoPlan() {
+  const sug = suggestSchedule(today());
+  if (!sug.length) { toast('今天没有可用的空档了', 'err'); return; }
+  const body = '<div class="sug"><div class="sh">' + ic('spark', 14) + ' 建议这样排（共 ' + sug.length + ' 项）</div>' +
+    sug.map(s => '<div class="sug-row"><span class="tm">' + s.time + '</span>' +
+      '<span class="nm">' + esc(s.title) + '</span><span class="du">' + s.dur + '分</span></div>').join('') +
+    '</div><div style="font-size:11.5px;color:var(--txt3);margin-top:10px">' +
+    '依据：优先级 → 预估时长 → 今天 ' + DB.settings.workStart + '-' + DB.settings.workEnd + ' 的空闲时段（已避开已有日程与课程）</div>';
+
+  modal('智能排程', body, null,
+    '<button class="btn" data-close>取消</button><button class="btn primary" id="applyPlan">应用</button>');
+
+  $('#applyPlan').onclick = () => {
+    sug.forEach(s => {
+      const t = DB.tasks.find(x => x.id === s.id);
+      if (t) t.time = s.time;
+    });
+    bumpStat('plans');
+    save(); closeModal(); render();
+    toast('已排入 ' + sug.length + ' 项', 'ok');
+  };
+}
+
+/* ---------- 习惯弹窗 ---------- */
+function habitModal(id) {
+  const h = id ? DB.habits.find(x => x.id === id) : { name: '', icon: '🔥', records: [] };
+  const icons = ['🔥','💧','📖','🏃','🧘','💪','🌙','☀️','✍️','🎯'];
+  const body = '<div class="form">' +
+    '<div class="frow"><label>习惯名称</label><input id="hName" value="' + esc(h.name) + '" placeholder="例如：早起 / 阅读 20 分钟"></div>' +
+    '<div class="frow"><label>图标</label><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      icons.map(i => '<button class="mood' + (h.icon === i ? ' on' : '') + '" data-icon="' + i + '" style="font-size:15px">' + i + '</button>').join('') +
+    '</div></div></div>';
+  let picked = h.icon || '🔥';
+  modal(id ? '编辑习惯' : '添加习惯', body, root => {
+    root.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => {
+      picked = b.dataset.icon;
+      root.querySelectorAll('[data-icon]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    });
+    root.querySelector('#hSave').onclick = () => {
+      const name = root.querySelector('#hName').value.trim();
+      if (!name) { toast('名称不能为空', 'err'); return; }
+      if (id) { h.name = name; h.icon = picked; }
+      else DB.habits.push({ id: uid(), name: name, icon: picked, records: [], created: Date.now() });
+      save(); closeModal(); render(); toast('已保存', 'ok');
+    };
+    const d = root.querySelector('#hDel');
+    if (d) d.onclick = () => {
+      if (!confirm('删除这个习惯？记录也会一并删除')) return;
+      DB.habits = DB.habits.filter(x => x.id !== id);
+      save(); closeModal(); render();
+    };
+  }, (id ? '<button class="btn danger" id="hDel">删除</button>' : '') +
+     '<button class="btn" data-close>取消</button><button class="btn primary" id="hSave">保存</button>');
+}
+
+/* ---------- 课程弹窗 ---------- */
+function courseModal(id) {
+  const c = id ? DB.courses.find(x => x.id === id) : { name: '', teacher: '', room: '', day: 1, start: 1, span: 2, color: '#5b6cff' };
+  const body = '<div class="form">' +
+    '<div class="frow"><label>课程名</label><input id="cName" value="' + esc(c.name) + '" placeholder="高等数学 / 产品评审"></div>' +
+    '<div class="f2">' +
+      '<div class="frow"><label>星期</label><select id="cDay">' +
+        [1,2,3,4,5,6,7].map(d => '<option value="' + d + '"' + (c.day === d ? ' selected' : '') + '>周' + WD[d % 7] + '</option>').join('') +
+      '</select></div>' +
+      '<div class="frow"><label>教室/地点</label><input id="cRoom" value="' + esc(c.room) + '"></div>' +
+    '</div>' +
+    '<div class="f3">' +
+      '<div class="frow"><label>开始节次</label><input type="number" id="cStart" value="' + c.start + '" min="1" max="12"></div>' +
+      '<div class="frow"><label>持续节数</label><input type="number" id="cSpan" value="' + (c.span || 2) + '" min="1" max="6"></div>' +
+      '<div class="frow"><label>颜色</label><input type="color" id="cColor" value="' + c.color + '" style="padding:2px"></div>' +
+    '</div>' +
+    '<div class="frow"><label>周次（可选）</label><input id="cWeeks" value="' + esc(c.weeks || '') + '" placeholder="6-16周 / 7-17周(单)"></div>' +
+  '</div>';
+  modal(id ? '编辑课程' : '添加课程', body, root => {
+    root.querySelector('#cSave').onclick = () => {
+      const name = root.querySelector('#cName').value.trim();
+      if (!name) { toast('课程名不能为空', 'err'); return; }
+      const data = {
+        name: name,
+        day: +root.querySelector('#cDay').value,
+        room: root.querySelector('#cRoom').value.trim(),
+        start: +root.querySelector('#cStart').value || 1,
+        span: +root.querySelector('#cSpan').value || 2,
+        color: root.querySelector('#cColor').value,
+        weeks: (root.querySelector('#cWeeks') ? root.querySelector('#cWeeks').value.trim() : '')
+      };
+      if (id) Object.assign(c, data);
+      else DB.courses.push(Object.assign({ id: uid() }, data));
+      save(); closeModal(); render(); toast('已保存', 'ok');
+    };
+    const d = root.querySelector('#cDel');
+    if (d) d.onclick = () => {
+      if (!confirm('删除这门课？')) return;
+      DB.courses = DB.courses.filter(x => x.id !== id);
+      save(); closeModal(); render();
+    };
+  }, (id ? '<button class="btn danger" id="cDel">删除</button>' : '') +
+     '<button class="btn" data-close>取消</button><button class="btn primary" id="cSave">保存</button>');
+}
+
+/* ============================================================
+   13.5 课程表导入：图片识别（视觉模型）+ 文本粘贴（本地解析）
+============================================================ */
+const COURSE_COLORS = ['#5b6cff', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
+
+function fileToDataURL(file, maxSide, quality) {
+  maxSide = maxSide || 1400;
+  quality = quality || 0.82;
+  return new Promise((resolve, reject) => {
+    if (!/^image\//.test(file.type)) { reject(new Error('不是图片文件')); return; }
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * scale));
+        c.height = Math.max(1, Math.round(h * scale));
+        const g = c.getContext('2d');
+        if (!g) { URL.revokeObjectURL(objUrl); reject(new Error('当前浏览器不支持图片处理')); return; }
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(objUrl);
+        resolve(c.toDataURL('image/jpeg', quality));
+      } catch (e) { URL.revokeObjectURL(objUrl); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('图片读取失败')); };
+    img.src = objUrl;
+  });
+}
+
+async function callAIVision(dataUrl, extraText) {
+  const a = aiCfg();
+  const url = String(a.base).replace(/\/+$/, '') + '/chat/completions';
+  const sys = '你是课程表识别器。用户会给你一张课程表截图，请把里面的课程逐条抽成 JSON。\n' +
+    '规则：\n' +
+    '- 输出严格 JSON：{"courses":[{"name":"课程名","day":1-7,"start":起始节次,"span":持续节数,"room":"教室","teacher":"教师","weeks":"6-16周"}]}\n' +
+    '- day：周一=1 … 周日=7\n' +
+    '- start/span：按表格左侧节次行判断。若一节课占 2 节，则 span=2；无法判断时 span=2\n' +
+    '- room/teacher 没有就留空字符串；weeks 填周次（如 6-16周、7-17周(单)），没有就留空\n' +
+    '- 忽略"午休""课间""备注"等非课程行\n' +
+    '- 不要输出解释文字，只输出 JSON';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + a.key },
+      body: JSON.stringify({
+        model: a.model,
+        temperature: 0.1,
+        stream: false,
+        messages: [
+          { role: 'system', content: sys },
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: (extraText || '') + '请识别这张课程表，输出 JSON。' },
+              { type: 'image_url', image_url: { url: dataUrl } }
+            ]
+          }
+        ]
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const t = await res.text().catch(() => '');
+      throw new Error('HTTP ' + res.status + (t ? ' ' + t.slice(0, 90) : ''));
+    }
+    const j = await res.json();
+    const c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if (!c) throw new Error('模型没有返回内容');
+    return c;
+  } catch (e) {
+    clearTimeout(timer);
+    if (e.name === 'AbortError') throw new Error('识别超时（60 秒），试试更小的图片');
+    if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message || '')) {
+      throw new Error('网络或跨域失败，或该模型不支持图片输入');
+    }
+    throw e;
+  }
+}
+
+/* ---------- 文本 → 课程（本地规则，不联网） ---------- */
+function parseCourseText(text) {
+  const out = [];
+  const lines = String(text || '').split(/\n+/);
+  const dayMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 7, '天': 7 };
+  lines.forEach(raw => {
+    let s = raw.trim();
+    if (!s || s.length < 3) return;
+    // 星期
+    let day = 0, m;
+    if ((m = s.match(/(?:周|星期|礼拜)([一二三四五六日天1-7])/))) {
+      day = dayMap[m[1]] || +m[1] || 0;
+      s = s.replace(m[0], ' ');
+    }
+    if (!day) return;
+    // 节次：1-2节 / 第1~2节 / 1,2节 / 3节
+    let start = 0, span = 2;
+    if ((m = s.match(/第?\s*(\d{1,2})\s*[-~—到]\s*(\d{1,2})\s*节?/))) {
+      start = +m[1];
+      span = Math.max(1, +m[2] - +m[1] + 1);
+      s = s.replace(m[0], ' ');
+    } else if ((m = s.match(/第?\s*(\d{1,2})\s*节/))) {
+      start = +m[1]; span = 2;
+      s = s.replace(m[0], ' ');
+    }
+    if (!start) return;
+    // 周次：6-16周 / 7-17周(单) / 11-14周
+    let weeks = '';
+    if ((m = s.match(/(\d{1,2}\s*[-~—]\s*\d{1,2}\s*周(?:\s*[（(]\s*(?:单|双)\s*[)）])?)/))) {
+      weeks = m[1].replace(/\s+/g, '');
+      s = s.replace(m[1], ' ');
+    }
+    // 教室：@A302 优先；其次 中文前缀-数字（大数据实训基地-104）；再次 A302 / 1-610
+    let room = '';
+    if ((m = s.match(/@([^\s@]+)/))) {
+      room = m[1];
+      s = s.replace(m[0], ' ');
+    } else if ((m = s.match(/([\u4e00-\u9fa5]{1,8}\s*[-－]\s*\d{1,4})/))) {
+      room = m[1].replace(/\s+/g, '');
+      s = s.replace(m[1], ' ');
+    } else if ((m = s.match(/([A-Za-z]{0,4}\d{1,2}[-－]?\d{2,4}|[A-Za-z]?\d{3,4})/))) {
+      room = m[1];
+      s = s.replace(m[1], ' ');
+    }
+    // 教师：X老师 / 张教授
+    let teacher = '';
+    if ((m = s.match(/([\u4e00-\u9fa5]{1,4}(?:老师|教授))/))) {
+      teacher = m[1];
+      s = s.replace(m[1], ' ');
+    }
+    const name = s.replace(/[，,;；|、\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!name) return;
+    out.push({ name: name.slice(0, 30), day: day, start: Math.min(start, 12), span: Math.min(span, 6), room: room, teacher: teacher, weeks: weeks });
+  });
+  return out;
+}
+
+/* ---------- 导入弹窗 ---------- */
+let pendingCourses = [];
+
+function courseImportModal() {
+  const aiOn = aiReady();
+  const body =
+    '<div class="form">' +
+      '<div class="drop" id="dropZone">' +
+        '<div class="di">📷</div>' +
+        '<div class="dt">点击选择，或把课程表图片拖进来</div>' +
+        '<div class="dd">支持截图 / 拍照 · 也可以直接 Ctrl+V 粘贴<br>' +
+          (aiOn ? '当前模型：<b>' + esc(aiCfg().model) + '</b>（需支持图片输入）'
+                : '<span style="color:var(--warn)">未配置 AI，只能用下面的文本导入</span>') +
+        '</div>' +
+        '<img id="thumb" class="thumb" style="display:none">' +
+      '</div>' +
+      '<input type="file" id="courseFile" accept="image/*" style="display:none">' +
+      '<div id="impStatus" style="font-size:11.5px;color:var(--txt3);min-height:16px"></div>' +
+      '<div class="frow"><label>或者直接粘贴文本（每行一门课，不联网也能解析）</label>' +
+        '<textarea id="courseText" style="min-height:92px" placeholder="周一 1-2节 高等数学 A302 张老师&#10;周三 5-6节 数据结构 C201&#10;周五 1-2节 线性代数 A302"></textarea></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn" id="parseText">解析文本</button>' +
+        (aiOn ? '<button class="btn ai" id="ocrImg">识别图片</button>' : '') +
+      '</div>' +
+      '<div id="coursePreview"></div>' +
+    '</div>';
+
+  modal('导入课程表', body, root => {
+    const fileInput = root.querySelector('#courseFile');
+    const drop = root.querySelector('#dropZone');
+    const thumb = root.querySelector('#thumb');
+    const status = root.querySelector('#impStatus');
+    let dataUrl = '';
+
+    const pick = () => fileInput.click();
+    drop.onclick = e => { if (e.target === fileInput) return; pick(); };
+
+    async function handleFile(file) {
+      if (!file) return;
+      status.textContent = '正在处理图片…';
+      try {
+        dataUrl = await fileToDataURL(file);
+        thumb.src = dataUrl;
+        thumb.style.display = 'block';
+        status.textContent = '图片已就绪，点「识别图片」开始';
+      } catch (e) {
+        status.textContent = '图片处理失败：' + e.message;
+      }
+    }
+
+    fileInput.onchange = () => handleFile(fileInput.files[0]);
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault(); drop.classList.remove('over');
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    drop.addEventListener('paste', e => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') === 0) { handleFile(items[i].getAsFile()); break; }
+      }
+    });
+
+    // 文本解析
+    root.querySelector('#parseText').onclick = () => {
+      const txt = root.querySelector('#courseText').value;
+      const list = parseCourseText(txt);
+      if (!list.length) {
+        status.textContent = '没解析出课程，检查格式：周一 1-2节 课程名 教室';
+        return;
+      }
+      pendingCourses = list.map((c, i) => Object.assign({}, c, { color: COURSE_COLORS[i % COURSE_COLORS.length] }));
+      renderCoursePreview(root);
+      status.textContent = '解析出 ' + list.length + ' 门课';
+    };
+
+    // 图片识别
+    const ocrBtn = root.querySelector('#ocrImg');
+    if (ocrBtn) ocrBtn.onclick = async () => {
+      if (!dataUrl) { status.textContent = '先选一张图片'; return; }
+      ocrBtn.disabled = true;
+      const old = ocrBtn.textContent;
+      ocrBtn.textContent = '识别中…';
+      status.textContent = '正在把图片发给模型识别，最长 60 秒…';
+      try {
+        const raw = await callAIVision(dataUrl, '');
+        const j = extractJSON(raw);
+        let arr = null;
+        if (Array.isArray(j)) arr = j;
+        else if (j && Array.isArray(j.courses)) arr = j.courses;
+        if (!arr || !arr.length) throw new Error('没识别出课程，换张更清晰的图试试');
+        pendingCourses = arr.map((c, i) => ({
+          name: String(c.name || c.course || '未命名').slice(0, 20),
+          day: Math.min(7, Math.max(1, parseInt(c.day, 10) || 1)),
+          start: Math.min(12, Math.max(1, parseInt(c.start, 10) || 1)),
+          span: Math.min(6, Math.max(1, parseInt(c.span, 10) || 2)),
+          room: String(c.room || '').slice(0, 20),
+          teacher: String(c.teacher || '').slice(0, 12),
+          weeks: String(c.weeks || '').slice(0, 16),
+          color: COURSE_COLORS[i % COURSE_COLORS.length]
+        }));
+        renderCoursePreview(root);
+        status.textContent = '识别出 ' + arr.length + ' 门课，核对后导入';
+      } catch (e) {
+        status.textContent = '识别失败：' + e.message;
+      } finally {
+        ocrBtn.disabled = false;
+        ocrBtn.textContent = old;
+      }
+    };
+  }, '<button class="btn" data-close>取消</button>');
+}
+
+function renderCoursePreview(root) {
+  const box = root.querySelector('#coursePreview');
+  if (!pendingCourses.length) { box.innerHTML = ''; return; }
+  box.innerHTML =
+    '<div style="font-size:11.5px;color:var(--txt3);margin:14px 0 6px">共 ' + pendingCourses.length + ' 门，可直接改数字后导入</div>' +
+    '<table class="imp-tbl"><thead><tr>' +
+      '<th>课程名</th><th>周</th><th>节</th><th>节数</th><th>教室 / 周次</th><th></th>' +
+    '</tr></thead><tbody>' +
+    pendingCourses.map((c, i) =>
+      '<tr>' +
+        '<td><input data-ci="' + i + '" data-f="name" value="' + esc(c.name) + '"></td>' +
+        '<td><input class="num" data-ci="' + i + '" data-f="day" type="number" min="1" max="7" value="' + c.day + '"></td>' +
+        '<td><input class="num" data-ci="' + i + '" data-f="start" type="number" min="1" max="12" value="' + c.start + '"></td>' +
+        '<td><input class="num" data-ci="' + i + '" data-f="span" type="number" min="1" max="6" value="' + c.span + '"></td>' +
+        '<td><input data-ci="' + i + '" data-f="room" value="' + esc(c.room || '') + '">' +
+          '<input data-ci="' + i + '" data-f="weeks" style="margin-top:2px;height:24px;font-size:10.5px" placeholder="周次" value="' + esc(c.weeks || '') + '"></td>' +
+        '<td><button class="del" data-cdel="' + i + '">✕</button></td>' +
+      '</tr>').join('') +
+    '</tbody></table>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn primary" id="courseApply">导入 ' + pendingCourses.length + ' 门课</button>' +
+    '</div>';
+
+  box.querySelectorAll('[data-ci]').forEach(inp => {
+    inp.oninput = () => {
+      const i = +inp.dataset.ci, f = inp.dataset.f;
+      pendingCourses[i][f] = (f === 'name' || f === 'room' || f === 'weeks') ? inp.value : (+inp.value || 1);
+    };
+  });
+  box.querySelectorAll('[data-cdel]').forEach(b => {
+    b.onclick = () => {
+      pendingCourses.splice(+b.dataset.cdel, 1);
+      renderCoursePreview(root);
+    };
+  });
+  const ap = box.querySelector('#courseApply');
+  if (ap) ap.onclick = () => {
+    if (!pendingCourses.length) return;
+    let added = 0, updated = 0;
+    pendingCourses.forEach(c => {
+      if (!c.name) return;
+      const old = DB.courses.find(x => x.name === c.name && x.day === c.day && x.start === c.start);
+      if (old) {
+        old.span = c.span; old.room = c.room; old.teacher = c.teacher; old.weeks = c.weeks || '';
+        updated++;
+      } else {
+        DB.courses.push({
+          id: uid(), name: c.name, day: c.day, start: c.start, span: c.span,
+          room: c.room || '', teacher: c.teacher || '', weeks: c.weeks || '',
+          color: c.color || COURSE_COLORS[0]
+        });
+        added++;
+      }
+    });
+    save(); closeModal();
+    state.view = 'calendar'; state.cal.sub = 'week';
+    render();
+    toast('已导入 ' + added + ' 门课' + (updated ? '，更新 ' + updated + ' 门' : ''), 'ok');
+  };
+}
+
+/* ---------- 设置 ---------- */
+function saveSettings() {
+  DB.settings.name = $('#sName').value.trim() || '船长';
+  DB.settings.workStart = $('#sWS').value || '09:00';
+  DB.settings.workEnd = $('#sWE').value || '21:30';
+  DB.settings.goal = +$('#sGoal').value || 6;
+  DB.settings.theme = $('#sTheme').value;
+  if ($('#sAiOn')) {
+    DB.settings.ai = {
+      on: $('#sAiOn').value === '1',
+      base: $('#sAiBase').value.trim() || 'https://api.deepseek.com/v1',
+      model: $('#sAiModel').value.trim() || 'deepseek-chat',
+      key: $('#sAiKey').value.trim()
+    };
+  }
+  save(); applyTheme(); render(); toast('设置已保存', 'ok');
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', DB.settings.theme || 'light');
+}
+function toggleTheme() {
+  DB.settings.theme = (DB.settings.theme === 'dark') ? 'light' : 'dark';
+  save(); applyTheme(); render();
+}
+
+function doExport() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dayflow-backup-' + today() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  DB.meta.lastBackup = today();
+  bumpStat('backups');
+  save();
+  toast('已导出备份', 'ok');
+}
+
+function handleImport(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d !== 'object') throw new Error('bad');
+      DB = Object.assign(JSON.parse(JSON.stringify(DEF)), d);
+      DB.settings = Object.assign({}, DEF.settings, d.settings || {});
+      DB.settings.ai = Object.assign({}, DEF.settings.ai, (d.settings && d.settings.ai) || {});
+      save(); applyTheme(); render();
+      toast('导入成功', 'ok');
+    } catch (err) { toast('文件格式不对', 'err'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+}
+
+function loadDemo() {
+  const d0 = today();
+  const mk = (title, date, time, cat, pri, dur, proj, st) => ({
+    id: uid(), title: title, date: date, time: time || '', cat: cat || '', pri: pri || 0,
+    dur: dur || 30, project: proj || '', repeat: 'none', subs: [], remind: false,
+    st: st || 'todo', created: Date.now()
+  });
+  DB.tasks = [
+    mk('整理周报数据', d0, '09:30', '工作', 2, 60, '季度复盘'),
+    mk('产品需求评审会', d0, '14:00', '工作', 1, 90, '新版App'),
+    mk('读《深度工作》30 页', d0, '20:30', '学习', 0, 45),
+    mk('提交高数作业', addDays(d0, 2), '22:00', '学习', 2, 60, '期末'),
+    mk('健身 45 分钟', d0, '', '健康', 1, 45),
+    mk('准备下周述职材料', addDays(d0, 3), '', '工作', 1, 120, '晋升'),
+    mk('复习线性代数第 3 章', addDays(d0, 1), '19:00', '学习', 1, 60, '期末'),
+    mk('给客户回邮件', d0, '11:00', '工作', 0, 20, '', 'done'),
+    mk('整理会议纪要', addDays(d0, -1), '16:00', '工作', 0, 30, '', 'done')
+  ];
+  DB.habits = [
+    { id: uid(), name: '早起 7:00', icon: '☀️', records: [addDays(d0,-1), addDays(d0,-2), addDays(d0,-3)] },
+    { id: uid(), name: '阅读 20 分钟', icon: '📖', records: [d0, addDays(d0,-1), addDays(d0,-2)] },
+    { id: uid(), name: '运动', icon: '🏃', records: [addDays(d0,-2)] }
+  ];
+  DB.courses = [
+    { id: uid(), name: '高等数学', day: 1, start: 1, span: 2, room: 'A302', color: '#5b6cff' },
+    { id: uid(), name: '大学英语', day: 2, start: 3, span: 2, room: 'B105', color: '#10b981' },
+    { id: uid(), name: '数据结构', day: 3, start: 5, span: 2, room: 'C201', color: '#f59e0b' },
+    { id: uid(), name: '线性代数', day: 5, start: 1, span: 2, room: 'A302', color: '#8b5cf6' }
+  ];
+  DB.moods = {};
+  DB.moods[d0] = { mood: 2, text: '今天推进得不错，需求评审很顺利。' };
+  DB.focus = [
+    { id: uid(), date: addDays(d0,-1), minutes: 50 }, { id: uid(), date: addDays(d0,-1), minutes: 25 },
+    { id: uid(), date: addDays(d0,-2), minutes: 25 }, { id: uid(), date: addDays(d0,-3), minutes: 75 }
+  ];
+  save(); closeModal(); render(); toast('示例数据已载入', 'ok');
+}
+
+/* ============================================================
+   14. 命令面板 & 快捷键
+============================================================ */
+function openPalette() {
+  $('#palette').classList.add('on');
+  const inp = $('#palInput');
+  inp.value = ''; state.paletteIdx = 0;
+  buildPalette('');
+  inp.focus();
+}
+
+function buildPalette(q) {
+  const cmds = [
+    { n: '新建任务', k: 'N', run: () => taskModal(null, today()) },
+    { n: '一键智能排程', k: '', run: doAutoPlan },
+    { n: 'AI 批量生成任务（纪要转任务）', k: '', run: aiBatchModal },
+    { n: '跳到今日', k: 'G T', run: () => { state.view = 'today'; render(); } },
+    { n: '跳到日历', k: 'G C', run: () => { state.view = 'calendar'; render(); } },
+    { n: '跳到任务', k: 'G K', run: () => { state.view = 'tasks'; render(); } },
+    { n: '跳到专注', k: 'G F', run: () => { state.view = 'focus'; render(); } },
+    { n: '跳到习惯', k: 'G H', run: () => { state.view = 'habits'; render(); } },
+    { n: '跳到回顾', k: 'G R', run: () => { state.view = 'review'; render(); } },
+    { n: '生成今日小结', k: '', run: () => { state.view = 'review'; render(); const b = $('#reportBox'); if (b) b.value = buildReport('day'); } },
+    { n: '切换主题', k: '', run: toggleTheme },
+    { n: '导出备份', k: '', run: doExport }
+  ];
+  let items = cmds;
+  if (q) {
+    const ql = q.toLowerCase();
+    const matched = cmds.filter(c => c.n.toLowerCase().indexOf(ql) > -1);
+    const tasks = DB.tasks.filter(t => t.title.toLowerCase().indexOf(ql) > -1).slice(0, 8)
+      .map(t => ({ n: t.title, k: t.date.slice(5), run: () => taskModal(t.id) }));
+    items = matched.concat(tasks);
+  }
+  state.paletteItems = items;
+  state.paletteIdx = 0;
+  $('#palList').innerHTML = items.length
+    ? items.map((c, i) => '<div class="pal-item' + (i === 0 ? ' on' : '') + '" data-pi="' + i + '">' +
+        '<span>' + esc(c.n) + '</span>' + (c.k ? '<span class="k">' + c.k + '</span>' : '') + '</div>').join('')
+    : '<div class="pal-item" style="color:var(--txt3)">没有匹配项</div>';
+  $$('#palList .pal-item').forEach(el => {
+    el.onclick = () => {
+      const i = +el.dataset.pi;
+      closePalette();
+      if (items[i]) items[i].run();
+    };
+  });
+}
+
+function closePalette() { $('#palette').classList.remove('on'); }
+
+function palMove(d) {
+  const items = state.paletteItems;
+  if (!items.length) return;
+  state.paletteIdx = (state.paletteIdx + d + items.length) % items.length;
+  $$('#palList .pal-item').forEach((el, i) => el.classList.toggle('on', i === state.paletteIdx));
+  const cur = $$('#palList .pal-item')[state.paletteIdx];
+  if (cur) cur.scrollIntoView({ block: 'nearest' });
+}
+
+$('#palInput').addEventListener('input', e => buildPalette(e.target.value.trim()));
+$('#palInput').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); palMove(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); palMove(-1); }
+  else if (e.key === 'Enter') {
+    const it = state.paletteItems[state.paletteIdx];
+    closePalette();
+    if (it) it.run();
+  }
+});
+$$('[data-pclose]').forEach(el => el.onclick = closePalette);
+
+let gPressed = false;
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if ($('#palette').classList.contains('on')) closePalette(); else openPalette();
+    return;
+  }
+  if (e.key === 'Escape') { closeModal(); closePalette(); return; }
+  if (typing) return;
+
+  if (e.key === '/') { e.preventDefault(); const s = $('#search'); if (s) s.focus(); return; }
+  if (e.key.toLowerCase() === 'n') { e.preventDefault(); taskModal(null, today()); return; }
+
+  if (e.key.toLowerCase() === 'g') { gPressed = true; setTimeout(() => gPressed = false, 900); return; }
+  if (gPressed) {
+    const map = { t: 'today', c: 'calendar', k: 'tasks', f: 'focus', h: 'habits', r: 'review' };
+    const v = map[e.key.toLowerCase()];
+    if (v) { state.view = v; render(); gPressed = false; }
+  }
+});
+
+$('#search').addEventListener('input', e => {
+  state.search = e.target.value.trim();
+  if (state.view !== 'tasks') { state.view = 'tasks'; state.taskView = 'list'; }
+  render();
+});
+
+/* ---------- 滚动阴影 ---------- */
+$('#main').addEventListener('scroll', e => {
+  const s = e.target.scrollTop > 6;
+  $('#top').classList.toggle('stuck', s);
+});
+
+/* ---------- 提醒：页面内三重保障（角标闪烁 + 提示音 + 系统通知） ---------- */
+const notified = {};
+function requestNotify() {
+  if (window.Notification && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+function beep(times) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    if (ctx.state === 'suspended') ctx.resume();
+    let i = 0;
+    const once = () => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1180, ctx.currentTime + 0.12);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.3);
+      i++;
+      if (i < (times || 2)) setTimeout(once, 420);
+      else setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+    };
+    once();
+  } catch (e) { /* 静默失败，不打断用户 */ }
+}
+
+let titleTimer = null, titleBase = '';
+function flashTitle(msg) {
+  if (titleTimer) clearInterval(titleTimer);
+  titleBase = document.title || 'DayFlow 日序';
+  let on = false;
+  titleTimer = setInterval(() => {
+    on = !on;
+    document.title = on ? '🔔 ' + msg : titleBase;
+  }, 900);
+  const stop = () => {
+    if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+    document.title = titleBase;
+    document.removeEventListener('click', stop);
+  };
+  document.addEventListener('click', stop);
+  setTimeout(stop, 15000);
+}
+
+function fireReminder(t) {
+  toast('🔔 ' + t.title + '（' + (t.time || '') + '）', 'ok');
+  beep(2);
+  flashTitle(t.title);
+  if (window.Notification && Notification.permission === 'granted') {
+    try { new Notification('该做这件事了', { body: t.title }); } catch (e) {}
+  }
+}
+
+function checkReminders() {
+  const now = new Date();
+  const hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const d0 = today();
+  DB.tasks.forEach(t => {
+    if (t.date === d0 && t.remind && t.time === hm && t.st !== 'done' && !notified[t.id + d0]) {
+      notified[t.id + d0] = true;
+      fireReminder(t);
+    }
+  });
+}
+setInterval(checkReminders, 30000);
+// 回到页面立刻补检一次（后台标签页定时器会被节流）
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+window.addEventListener('focus', checkReminders);
+
+/* ============================================================
+   14.5 首次引导（身份 → 模板 → 完成）
+============================================================ */
+function obOpen() {
+  state.ob = { step: 1, mode: DB.settings.mode || '', tpl: '' };
+  $('#onboard').classList.add('on');
+  obRender();
+}
+function obClose() { $('#onboard').classList.remove('on'); }
+
+function obRender() {
+  const el = $('#onboard');
+  const s = state.ob;
+  let inner = '';
+
+  if (s.step === 1) {
+    inner =
+      '<div class="ob-box">' +
+        '<div class="ob-step">第 1 步 / 共 3 步</div>' +
+        '<h2>你是哪一类用户？</h2>' +
+        '<div class="ob-sub">选完之后，导航、指标、示例、模板都会按你的场景来 —— 不是两套皮肤，是两种工作方式。</div>' +
+        '<div class="ob-cards">' +
+          '<button class="ob-card' + (s.mode === 'student' ? ' on' : '') + '" data-obmode="student">' +
+            '<div class="em">🎓</div><div class="nm">学生</div>' +
+            '<div class="ds">课程表、作业 DDL、考试倒计时、背诵打卡、期末冲刺计划</div></button>' +
+          '<button class="ob-card' + (s.mode === 'work' ? ' on' : '') + '" data-obmode="work">' +
+            '<div class="em">💼</div><div class="nm">上班族</div>' +
+            '<div class="ds">会议日程、项目看板、周报生成、专注计时、述职准备</div></button>' +
+        '</div>' +
+        '<div class="ob-foot"><div class="ob-dots"><i class="ob-dot on"></i><i class="ob-dot"></i><i class="ob-dot"></i></div>' +
+          '<button class="btn primary" data-obnext="1"' + (s.mode ? '' : ' disabled style="opacity:.5"') + '>下一步 →</button></div>' +
+      '</div>';
+  } else if (s.step === 2) {
+    const ids = MODES[s.mode].tpls;
+    inner =
+      '<div class="ob-box">' +
+        '<div class="ob-step">第 2 步 / 共 3 步</div>' +
+        '<h2>先铺一套现成的</h2>' +
+        '<div class="ob-sub">不想从零开始？选一个模板，任务、习惯、倒计时一次建好，之后随便改。</div>' +
+        '<div class="ob-tpls">' +
+          ids.map(k => {
+            const t = TEMPLATES[k];
+            return '<button class="ob-tpl' + (s.tpl === k ? ' on' : '') + '" data-obtpl="' + k + '">' +
+              '<div class="tn">' + esc(t.name) + '</div><div class="td">' + esc(t.desc) + '</div></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="ob-foot"><div class="ob-dots"><i class="ob-dot"></i><i class="ob-dot on"></i><i class="ob-dot"></i></div>' +
+          '<div style="display:flex;gap:8px">' +
+            '<button class="btn" data-obnext="2">跳过</button>' +
+            '<button class="btn primary" data-obnext="2"' + (s.tpl ? '' : ' disabled style="opacity:.5"') + '>用它 →</button>' +
+          '</div></div>' +
+      '</div>';
+  } else {
+    inner =
+      '<div class="ob-box">' +
+        '<div class="ob-step">第 3 步 / 共 3 步</div>' +
+        '<h2>三条捷径，先记住</h2>' +
+        '<div class="ob-sub">这个工具的核心就一句话：<b>把想到的事，3 秒变成安排好的任务。</b></div>' +
+        '<div class="tpl-grid" style="grid-template-columns:1fr">' +
+          '<div class="tpl" style="cursor:default"><div class="th"><span class="tn">① 说人话就能加</span><span class="tb">最快</span></div>' +
+            '<div class="td">输入「明天9点 组会 #工作 !! 1小时」，日期时间分类优先级一次搞定。</div></div>' +
+          '<div class="tpl" style="cursor:default"><div class="th"><span class="tn">② 一键智能排程</span><span class="tb">救急</span></div>' +
+            '<div class="td">事情堆着不知道先做哪个？按优先级和时长自动填进今天的空档。</div></div>' +
+          '<div class="tpl" style="cursor:default"><div class="th"><span class="tn">③ 一键生成周报</span><span class="tb">省事</span></div>' +
+            '<div class="td">回顾页点一下，完成率、产出、待推进自动成文，直接粘到群里。</div></div>' +
+        '</div>' +
+        '<div class="ob-foot"><div class="ob-dots"><i class="ob-dot"></i><i class="ob-dot"></i><i class="ob-dot on"></i></div>' +
+          '<button class="btn primary" data-obnext="3">开始使用 →</button></div>' +
+      '</div>';
+  }
+  el.innerHTML = inner;
+
+  $$('[data-obmode]', el).forEach(b => b.onclick = () => {
+    state.ob.mode = b.dataset.obmode;
+    obRender();
+  });
+  $$('[data-obtpl]', el).forEach(b => b.onclick = () => {
+    state.ob.tpl = b.dataset.obtpl;
+    obRender();
+  });
+  $$('[data-obnext]', el).forEach(b => b.onclick = () => {
+    const cur = +b.dataset.obnext;
+    if (cur === 1) {
+      if (!state.ob.mode) return;
+      DB.settings.mode = state.ob.mode;
+      state.cal.sub = MODES[state.ob.mode].calDefault;
+      state.ob.step = 2;
+      save(); obRender(); render();
+      return;
+    }
+    if (cur === 2) {
+      if (state.ob.tpl) applyTemplate(state.ob.tpl);
+      state.ob.step = 3;
+      obRender();
+      return;
+    }
+    DB.settings.onboarded = true;
+    save(); obClose(); render();
+    toast('设置好了，先加第一条任务试试 ✍️', 'ok');
+  });
+}
+
+
+/* ============================================================
+   15. 启动
+============================================================ */
+applyTheme();
+if (NEED_MIGRATE) save();
+if (DB.settings.mode && MODES[DB.settings.mode]) {
+  state.cal.sub = MODES[DB.settings.mode].calDefault;
+}
+render();
+
+// 首次使用：走引导，而不是甩给用户一个空界面
+if (!DB.settings.onboarded) {
+  setTimeout(obOpen, 260);
+} else if (!DB.tasks.length) {
+  setTimeout(() => toast('今天还没有安排，试试「模板库」一键铺一套', 'ok'), 900);
+}
+
+// 数据只存本地：久未备份就提醒（本地存储清掉就没了，这是硬风险）
+if (DB.settings.onboarded && DB.tasks.length) {
+  const lb = DB.meta.lastBackup;
+  const gap = lb ? diffDays(today(), lb) : 999;
+  if (gap >= 7) {
+    setTimeout(() => {
+      toast('已 ' + (lb ? gap + ' 天' : '很久') + '没备份，清缓存会丢数据', '', {
+        label: '去备份',
+        fn: () => { state.view = 'settings'; render(); doExport(); }
+      });
+    }, 2000);
+  }
+}
+})();
+</script>
+</body>
+</html>
